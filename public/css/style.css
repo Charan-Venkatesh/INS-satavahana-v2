@@ -1,0 +1,248 @@
+*{box-sizing:border-box} :root{font-family:Inter,Arial,sans-serif;color:#193c35;background:#eff3ef;font-synthesis:none}body{margin:0;overflow:hidden;overscroll-behavior:none}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #00a788;outline-offset:3px}header{height:102px;padding:0 32px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d1ded5;background:#f9fbf7}.brand{display:flex;align-items:center;gap:20px}.brand-mark{font-family:Georgia,serif;letter-spacing:-3px;font-size:32px;border:1px solid #bbcec1;padding:10px 15px;border-radius:12px}.brand-mark span{color:#24a68a}.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.7px;color:#758c80}h1{font-size:26px;letter-spacing:-.6px;margin:8px 0 0;font-weight:600}.top-actions{display:flex;gap:22px;align-items:center}.locked{font-size:11px;letter-spacing:1.1px;color:#55836b;background:#e8f0e6;padding:12px 15px;border-radius:40px}header button{height:52px;background:white;border:1px solid #cad8cd;border-radius:8px;padding:0 20px}main{height:calc(100dvh - 102px);display:grid;grid-template-columns:minmax(0,1fr) 350px}#circuit{position:relative;overflow:hidden;touch-action:none;background:#eef3ee}#viewport{position:absolute;inset:30px 8px 26px}canvas{display:block;width:100%;height:100%;touch-action:none}.canvas-info{position:absolute;top:15px;left:27px;z-index:1;display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:1px;color:#53776a;pointer-events:none}.live-dot{background:#1caf93;width:6px;height:6px;border-radius:50%}.hint{margin-left:18px;color:#8c9e92;letter-spacing:0}.legend{position:absolute;bottom:10px;left:27px;right:20px;display:flex;gap:22px;font-size:10px;color:#788e80;pointer-events:none}.legend span{display:flex;align-items:center;gap:7px}.legend i{display:inline-block;width:17px;height:5px;border-radius:5px}.air-key{background:#1c91db}.pipe-key{background:#b7d9d2;border:1px solid #79a79e}#labels{position:absolute;inset:0;pointer-events:none}.part-button{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;border-radius:14px;min-height:66px;min-width:66px;pointer-events:auto;touch-action:manipulation;padding:0}.part-button:hover{box-shadow:0 0 0 3px #86bfa870;background:#8fd4ba15}.part-button.selected{box-shadow:0 0 0 3px #25a785;background:#3cc39b10}.drawing-label{position:absolute;pointer-events:none;transform:translateY(-50%);font-size:clamp(10px,1vw,calc(18px*var(--ui,1)));font-weight:600;line-height:1.35;color:#24483d;white-space:nowrap}.drawing-label small{font-size:.8em;display:block;color:#789080;font-weight:500;margin-top:4px}.drawing-label.center{transform:translate(-50%,-50%);text-align:center}.drawing-label.right{transform:translate(-100%,-50%);text-align:right}.drawing-label.muted{color:#8da193;font-size:12px;letter-spacing:2px;font-weight:500}.hide-labels .drawing-label{visibility:hidden}aside{border-left:1px solid #d3dfd4;background:#f9fbf7;padding:25px 24px;overflow:auto;display:flex;flex-direction:column}.panel-top{display:flex;align-items:center;justify-content:space-between}.panel-top button{border:1px solid #d7e1d5;border-radius:50%;font-size:22px;height:44px;width:44px;background:none}#detail{padding-top:24px;flex:1 0 auto;min-height:260px}#detail h2{font-size:25px;line-height:1.2;margin:12px 0 10px;letter-spacing:-.5px}.part-index{font-size:11px;letter-spacing:1.5px;color:#69927a}.desc{font-size:14px;color:#7b8e7e;line-height:1.7}.feature-list{margin:24px 0;display:grid;gap:0}.feature-list div{display:flex;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid #e0e8dd;font-size:12px}.feature-list span{color:#7d907e}.feature-list b{font-weight:600;text-align:right}.detail-image{width:100%;aspect-ratio:1.5;object-fit:contain;background:#eef1eb;border-radius:10px;margin:15px 0}.control-row{display:flex;gap:10px;margin-top:16px}.control-row button{flex:1;height:58px;border:1px solid #bed1c2;background:white;border-radius:9px}.control-row button:disabled{opacity:.45;cursor:default}.control-row button.primary{background:#245b46;border-color:#245b46;color:white}.value-readout{display:flex;justify-content:space-between;align-items:center;margin:16px 0;background:#eaf2e8;border-radius:10px;padding:16px;font-size:12px;color:#6f8e77}.value-readout strong{font-size:23px;color:#285641}.selected-badge{display:inline-block;background:#deefe2;color:#43765b;font-size:11px;padding:7px 10px;border-radius:5px}.system-controls{flex:0 0 auto;border-top:1px solid #dae4d8;padding-top:20px;margin-top:22px;display:grid;gap:9px}.system-controls>.eyebrow{margin-bottom:8px}.system-controls>button{height:52px;background:white;border:1px solid #d6e1d2;border-radius:8px;text-align:left;padding:0 16px;font-size:13px}.system-controls>button:first-of-type{background:#245b46;color:white;border-color:#245b46}.panel-note{font-size:11px;color:#8b9d89;line-height:1.7;margin:8px 2px}footer{height:40px;display:flex;align-items:center;gap:32px;padding:0 32px;border-top:1px solid #d1ded5;font-size:10px;color:#7d947f;background:#f9fbf7}.footer-right{margin-left:auto}footer b{font-size:9px;letter-spacing:1px}dialog{border:1px solid #c7d8ca;border-radius:16px;padding:20px;max-width:min(1000px,90vw);max-height:95dvh;background:#f8fbf5;color:#234b38}dialog::backdrop{background:#102d2470}dialog img{display:block;max-height:72dvh;max-width:100%;margin:auto}.dialog-head{display:flex;align-items:center;justify-content:space-between}.dialog-head h2{font-size:18px}.dialog-head button{height:48px;border:1px solid #ccdaca;border-radius:8px;padding:0 16px;background:white}dialog p{font-size:12px;line-height:1.5;color:#758b79}.error{position:absolute;inset:40%;background:white;padding:20px;z-index:5}.welcome-number{font-family:Georgia,serif;font-size:76px;line-height:1;color:#cedecc;margin:25px 0 15px}.tiny{font-size:11px;line-height:1.6;color:#8b9d89}@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 270px}aside{padding:18px}.top-actions .locked{display:none}h1{font-size:20px}header{padding:0 20px}.brand-mark{display:none}.drawing-label{font-size:10px}.legend span:last-child{display:none}}@media(max-width:650px){header{height:80px}.eyebrow{font-size:8px}h1{font-size:16px}.top-actions button{font-size:10px;padding:0 8px;height:44px}main{height:calc(100dvh - 80px);grid-template-columns:minmax(0,1fr) 180px}aside{padding:12px}footer{height:30px;padding:0 12px;font-size:8px;gap:8px}.footer-right{display:none}.system-controls>button{font-size:10px;padding:0 8px;height:46px}.drawing-label{font-size:7px}#detail h2{font-size:18px}.desc{font-size:11px}.legend{display:none}.canvas-info .hint{display:none}.part-button{min-width:44px;min-height:44px}}
+
+#assembly-loading{position:absolute;inset:0;display:grid;place-items:center;background:#eef3eee8;z-index:4;color:#496e5c;font-size:18px;letter-spacing:.3px}
+#controls-toggle{display:none}.offline-download{display:flex;align-items:center;justify-content:center;min-height:52px;border:1px solid #bbd1c1;border-radius:8px;text-decoration:none;color:#285c43;background:#eaf3e7;font-size:13px}#offline-status{font-size:11px;line-height:1.5;color:#6a866f;margin:4px 0}.offline-download:focus-visible{outline:3px solid #00a788;outline-offset:3px}.offline-file .offline-download{display:none}
+@media(max-width:900px){header{height:82px;padding:0 16px;gap:8px}.brand{gap:10px}.brand-mark,.top-actions .locked{display:none}h1{font-size:18px}.eyebrow{font-size:9px}.top-actions{gap:8px}header button{font-size:12px;min-height:46px;padding:0 12px}#controls-toggle{display:block}main{height:calc(100dvh - 82px);display:block;position:relative}#circuit{width:100%;height:100%}aside{position:absolute;z-index:3;right:12px;bottom:12px;width:min(390px,calc(100% - 24px));max-height:58dvh;border:1px solid #c4d7c8;border-radius:16px;padding:20px;box-shadow:0 8px 36px #193c3520;display:none}.inspector-open aside{display:flex}#detail{padding-top:10px;min-height:0}#detail h2{font-size:24px}.desc{font-size:14px}.feature-list{margin:12px 0}.feature-list div{font-size:13px;padding:10px 0}.system-controls>button{height:54px;font-size:14px;padding:0 16px}.control-row button{height:60px;font-size:15px}.panel-top .eyebrow{font-size:11px}.panel-top button{width:48px;height:48px}.panel-note,#offline-status{font-size:12px}.legend{font-size:10px;left:16px;display:flex}.legend span:last-child{display:none}.canvas-info{left:16px;font-size:10px}.drawing-label{font-size:clamp(8px,1.7vw,calc(14px*var(--ui,1)))}.drawing-label.muted{font-size:10px}.part-button{min-width:44px;min-height:44px}footer{height:36px;padding:0 16px;font-size:9px;gap:16px}.footer-right{display:none}.welcome-number{font-size:48px;margin:12px 0}.selected-badge{font-size:10px}.system-controls{margin-top:18px;padding-top:16px}.detail-image{max-height:180px}dialog{width:95vw;max-width:95vw;padding:16px}dialog img{max-height:68dvh}}
+@media(max-width:480px){header{height:88px;padding:0 10px}.brand .eyebrow{letter-spacing:1px;font-size:7px}h1{font-size:15px;max-width:160px;line-height:1.2}.top-actions{gap:5px}header button{font-size:11px;padding:0 9px}main{height:calc(100dvh - 88px)}footer{height:32px;padding:0 12px}.hint{display:none}.drawing-label{font-size:7px}.drawing-label small{font-size:6px}.drawing-label.muted{font-size:8px}aside{max-height:62dvh;right:8px;bottom:8px;width:calc(100% - 16px)}.legend{font-size:9px;gap:12px}.canvas-info{top:10px;font-size:9px}.control-row button{height:60px}.offline-download{height:56px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.part-chooser{display:grid;gap:8px;margin-top:18px;font-size:11px;color:#6c8976;flex:0 0 auto}.part-chooser select{width:100%;min-height:50px;background:white;border:1px solid #c7d8c9;border-radius:8px;padding:0 12px;font:inherit;font-size:13px;color:#244c3b}.static-render{width:100%;height:100%;object-fit:contain;display:block}.static-mode .drawing-label{visibility:hidden}.system-controls>button:disabled{opacity:.5;cursor:default}@media(max-width:900px){.part-chooser{font-size:12px}.part-chooser select{min-height:54px;font-size:14px}}
+
+.release-key{background:#00a4d6}.legend{flex-wrap:wrap;row-gap:4px}
+
+.front-view #labels{visibility:hidden;pointer-events:none}.top-actions button[aria-pressed="true"]{background:#245b4a;color:white}.front-view .hint::after{content:' · Bubbles visible inside the batteries'}.top-actions{flex-wrap:wrap}@media(max-width:900px){header{height:auto;min-height:110px}.top-actions{justify-content:flex-end;max-width:58%}.top-actions button{min-height:38px}main{height:calc(100dvh - 114px)}}
+
+#start{background:#245b4a;color:white;min-width:100px;font-weight:700}
+/* Big screens (TV): --ui is set by zoom-control.js to the screen size over 1920×1080, never below 1 */
+:root{--ui:1}header,.zoom-ctl,.vm-in,.vinfo-card>div,dialog,aside{zoom:var(--ui)}@media(min-width:1001px){main{height:calc(100dvh - 102px*var(--ui));grid-template-columns:minmax(0,1fr) calc(350px*var(--ui))}}
+
+/* ===== INS Satavahana chrome (Dec 2026): circuits match the entry screen — white, navy, gold. Loaded with the
+   page so nothing old shows first; the old JS-injected header colours were removed. ===== */
+html,:root{background:#f4f7fb!important;color:#0d2a52}
+header{background:#fff!important;border-bottom:0!important;box-shadow:0 2px 16px #0d2a5214!important;position:relative;z-index:30}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#061631,#103468 50%,#061631);pointer-events:none}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent 2%,#8f6d12 20%,#d9b349 50%,#8f6d12 80%,transparent 98%);pointer-events:none}
+header .header-title{color:#0a2550!important;text-shadow:none!important;font-family:"Trajan Pro","Cinzel","Optima","Palatino Linotype",Palatino,Georgia,serif!important;font-weight:700!important;letter-spacing:.07em!important;line-height:1.1!important}
+header .header-title::before{content:"INS SATAVAHANA \00B7  CIRCUIT " attr(data-c);display:block;margin-bottom:.35em;font:700 clamp(8px,.6vw,11.52px)/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.34em;color:#b8901f;text-align:center}
+header .header-title::after{content:none!important}
+header .screens a{background:#f2f6fb!important;border:1px solid #dbe4ef!important;color:#103468!important;border-radius:999px!important;font-weight:700!important;letter-spacing:.03em;transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
+header .screens a:hover,header .screens a:focus-visible{background:#fff!important;border-color:#d9b349!important;outline:none}
+header .screens a[aria-current=page]{background:linear-gradient(180deg,#1b4a8a,#0a2550)!important;border-color:#0a2550!important;color:#fff!important;box-shadow:inset 0 -2px 0 #d9b349}
+header .screens a.home{aspect-ratio:1;justify-content:center;padding:0!important;background:#0a2550!important;border-color:#0a2550!important;color:#d9b349!important}
+header .screens a.home:hover{background:#1b4a8a!important}
+header #start{background:linear-gradient(180deg,#1b4a8a,#0a2550)!important;border:0!important;color:#fff!important;border-radius:999px!important;font-weight:800!important;letter-spacing:.08em;box-shadow:inset 0 -2px 0 #d9b349,0 4px 12px #0a255033;transition:filter .2s,transform .15s}
+header #start:hover{filter:brightness(1.12)}header #start:active{transform:scale(.97)}
+header #start[aria-pressed="true"]{background:linear-gradient(180deg,#e2be55,#b8901f)!important;color:#061631!important;box-shadow:inset 0 -2px 0 #8f6d12,0 4px 12px #b8901f44}
+header #reset{background:#fff!important;border:1.5px solid #103468!important;color:#103468!important;border-radius:999px!important;font-weight:700!important;transition:background .25s,color .25s}
+header #reset:hover{background:#0a2550!important;color:#fff!important}
+/* loading cover: shown until the circuit has drawn itself */
+#boot{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:clamp(10px,1.6vh,calc(22px*var(--ui,1)));
+  background:radial-gradient(120% 90% at 50% 0%,#fff 0%,#f6f8fc 55%,#e9eff7 100%);transition:opacity .45s ease,visibility .45s}
+#boot img{height:min(17vh,160px);width:auto;filter:drop-shadow(0 6px 14px #0d2a5230)}
+#boot b{font:700 clamp(20px,2.6vw,calc(52px*var(--ui,1)))/1 "Trajan Pro","Cinzel","Optima","Palatino Linotype",Palatino,Georgia,serif;letter-spacing:.14em;color:#0a2550}
+#boot span{font:700 clamp(10px,.85vw,calc(18px*var(--ui,1)))/1 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#b8901f}
+#boot i{display:block;width:min(30vw,280px);height:3px;border-radius:3px;background:#e3eaf3;overflow:hidden;position:relative}
+#boot i::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#d9b349,transparent);animation:bootbar 1.1s ease-in-out infinite}
+@keyframes bootbar{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+html.ui-ready #boot{opacity:0;visibility:hidden;pointer-events:none}
+@media(max-width:1400px){header .screens .long{display:none}}
+header .brand{display:flex;align-items:center;gap:clamp(8px,.9vw,calc(20px*var(--ui,1)))}
+header .top-actions{align-items:center}
+header img.crest{height:clamp(40px,3.3vw,84px);width:auto;flex:0 0 auto;filter:drop-shadow(0 2px 5px #0d2a5230);transition:transform .4s}
+header img.crest:hover{transform:scale(1.06)}
+@media(max-width:1099px){header img.crest{display:none}}
+header a.back{background:#fff!important;border:1.5px solid #0a2550!important;color:#0a2550!important}
+header a.back:hover{background:#0a2550!important;color:#d9b349!important}
+header a.back svg{transition:transform .3s}header a.back:hover svg{transform:translateX(-2px)}
+header a.ret{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;border-radius:50%;text-decoration:none;transition:background .25s,color .25s}
+@media(min-width:2500px){header a.ret{width:76px;height:76px}header a.ret svg{width:34px;height:34px}}
+@media(max-width:760px){header .header-title,body.vm-on header .header-title{display:none!important}header .screens{gap:5px}header .screens a{min-height:40px;padding:0 12px}header a.ret{width:40px;height:40px}}
+header .header-title.crowded{visibility:hidden!important}
+@media(max-width:760px){header{flex-wrap:wrap!important;height:auto!important;min-height:0!important;padding:10px 10px 8px!important;gap:8px!important;align-items:center}header .brand{margin-right:auto}header .top-actions{display:contents}header .mode-select{order:9;flex:1 1 100%;margin:0!important;justify-content:center}}
+@media(max-width:760px){body{display:flex;flex-direction:column;height:100dvh}body>header{flex:0 0 auto}body>main{flex:1 1 auto;height:auto!important;min-height:0}}
+/* ===== "Chart table" (Dec 2026): circuits share the entry screen's look — blueprint table, framed chart, navy + gold kit ===== */
+html:has(#circuit),html:has(#circuit) body{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,transparent 60%),linear-gradient(#0a25500d 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,#0a25500d 1px,transparent 1px) 0 0/120px 120px,linear-gradient(#0a255007 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#0a255007 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#eef3f9,#e4ecf5)!important}
+body:has(#circuit)>main{padding:clamp(6px,.75vw,calc(18px*var(--ui,1)));background:transparent!important}
+html body #circuit{border-radius:clamp(10px,1vw,calc(22px*var(--ui,1)));border:1px solid #cfdbe9;box-shadow:0 1px 2px #0d2a520f,0 14px 34px #0d2a5224,inset 0 0 0 1px #ffffff66;isolation:isolate}
+html body #circuit::after{content:"";position:absolute;inset:clamp(6px,.6vw,calc(12px*var(--ui,1)));z-index:6;pointer-events:none;--g:#d9b349;--l:clamp(18px,1.6vw,calc(34px*var(--ui,1)));--t:2px;
+ background:linear-gradient(var(--g),var(--g)) top left/var(--l) var(--t),linear-gradient(var(--g),var(--g)) top left/var(--t) var(--l),linear-gradient(var(--g),var(--g)) top right/var(--l) var(--t),linear-gradient(var(--g),var(--g)) top right/var(--t) var(--l),linear-gradient(var(--g),var(--g)) bottom left/var(--l) var(--t),linear-gradient(var(--g),var(--g)) bottom left/var(--t) var(--l),linear-gradient(var(--g),var(--g)) bottom right/var(--l) var(--t),linear-gradient(var(--g),var(--g)) bottom right/var(--t) var(--l);background-repeat:no-repeat;opacity:.9}
+/* part labels: white plates, navy text, gold edge */
+html body #circuit .drawing-label:not(.muted){background:#fff!important;color:#0a2550!important;border:1px solid #d6e1ee!important;box-shadow:inset 3px 0 0 #d9b349,0 3px 10px #0d2a521c!important}
+html body #circuit .drawing-label:not(.muted) small{color:#8f6d12!important}
+html body #circuit .drawing-label.muted{background:linear-gradient(180deg,#1b4a8a,#0a2550)!important;color:#fff!important;box-shadow:inset 0 -2px 0 #d9b349,0 3px 10px #0a255033!important}
+html body #circuit .pit-tag{color:#1b4a8a!important;text-shadow:0 0 6px #fff,0 0 2px #fff!important}
+/* info buttons */
+html body .battery-info,html body #circuit .vinfo span{background:linear-gradient(180deg,#1b4a8a,#0a2550)!important;color:#d9b349!important;border-color:#d9b349!important;box-shadow:0 3px 10px #0a255040!important}
+html body #circuit .vinfo{background:transparent!important;box-shadow:none!important}
+/* cards: like the entry screen's cards */
+html body .pit-meter,html body .hr-read,html body .vinfo-card>div,html body .vcard,html body .dlegend,html body .cs-panel{background:#fff!important;box-shadow:0 1px 2px #0d2a520a,0 10px 26px #0d2a5222!important}
+html body .pit-meter{border-color:#cfdbe9!important}
+html body .hr-read:not(.ok):not(.off){border-color:#cfdbe9!important}
+html body .pit-meter h3,html body .hr-read .hd,html body .vcard h3,html body .vinfo-card h3,html body .dlegend .lg-h{color:#b8901f!important;letter-spacing:.14em!important}
+/* zoom buttons: navy circles with gold, like Start / Home */
+html body .zoom-ctl button{border-radius:50%!important;background:linear-gradient(180deg,#1b4a8a,#0a2550)!important;color:#fff!important;box-shadow:inset 0 -2px 0 #d9b349,0 6px 16px #0a255040!important;transition:filter .2s,transform .15s}
+html body .zoom-ctl button:hover:not(:disabled){filter:brightness(1.15)}
+html body .zoom-ctl button:disabled{opacity:.35!important}
+html body .zoom-ctl .zl{border-radius:999px!important;border:1px solid #e6c770!important;color:#0a2550!important;background:#fff!important}
+html body #next-step{box-shadow:inset 0 2px 0 #d9b349,0 10px 26px #0a255040!important}
+html body .vm{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,transparent 60%),linear-gradient(#0a25500d 1px,transparent 1px) 0 0/120px 120px,linear-gradient(90deg,#0a25500d 1px,transparent 1px) 0 0/120px 120px,linear-gradient(#0a255007 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#0a255007 1px,transparent 1px) 0 0/24px 24px,linear-gradient(180deg,#eef3f9,#e4ecf5)!important}
+/* client 8 Dec 2026: pop-up warning banners switched off on all circuits for now (delete this line to bring them back) */
+#circuit-warning,#vent-warning,#h2-alarm{display:none!important}
+
+/* Narrow windows (26 Dec 2026): SagaraAI docks along the bottom so the circuit keeps the full width. */
+@media (max-width:900px){
+html body.cherry-open #cherry{left:0;width:auto;top:auto;height:44dvh;border-left:0;border-top:2px solid #d9b349}
+html body.cherry-open.cherry-open>main{padding-right:0!important;padding-bottom:44dvh!important}
+html body.cherry-open .zoom-ctl{right:12px!important;bottom:calc(44dvh + 10px)!important}
+html body.cherry-open #ins-fullscreen{bottom:calc(44dvh + 10px)!important}
+html body.cherry-open .vm{right:0!important}
+html #cherry .ch-head{padding:6px 12px}
+html #cherry .ch-choose{flex-direction:row;flex-wrap:wrap;align-content:center;gap:10px;padding:8px 12px}
+html #cherry .ch-choose p{width:100%}
+html #cherry .ch-choose button{flex:1;width:auto;min-height:84px;padding:10px}
+}
+/* ===== UI refresh: compact controls and a framed circuit. Sizes, spacing and layout only: colours, the circuit
+   drawing and the air flow are untouched. Delete this block to go back. ===== */
+:root{--btn:38px;--tool:34px}
+@media(pointer:coarse){:root{--btn:44px;--tool:42px}}   /* fingers keep a full-size target */
+
+/* header */
+html body header{height:auto!important;min-height:0!important;padding:10px 14px 9px!important;gap:10px!important}
+html body header a.ret,html body header .screens a.home{width:var(--btn)!important;height:var(--btn)!important;min-height:var(--btn)!important}
+html body header .screens{gap:4px!important}
+html body header .screens a{min-height:var(--btn)!important;min-width:var(--btn);justify-content:center;padding:0 12px!important;font-size:13px!important}
+html body header a.ret svg,html body header .screens a.home svg{width:17px;height:17px}
+html body header .top-actions{gap:8px!important}
+html body header #start,html body header #reset{min-height:var(--btn)!important;height:var(--btn);min-width:0!important;padding:0 18px!important;font-size:12.5px!important}
+html body header #start{min-width:96px!important}
+html body header .mode-select select{min-height:var(--btn)!important;height:var(--btn);font-size:13px!important;border-radius:999px;padding:0 38px 0 16px!important}
+html body header img.crest{height:clamp(36px,2.8vw,72px)}
+@media(min-width:761px){html body:has(#circuit)>main{height:auto!important}html body:has(#circuit){display:flex;flex-direction:column;height:100dvh}html body:has(#circuit)>header{flex:0 0 auto}html body:has(#circuit)>main{flex:1 1 auto;min-height:0}}
+
+/* the frame around the circuit */
+html body:has(#circuit):not(.cherry-open)>main{padding:10px!important}   /* with SagaraAI open, leave its own room */
+html body #circuit{border-radius:18px;box-shadow:0 0 0 4px #ffffff,0 0 0 5px #cfdbe9,0 10px 28px #0d2a5221,inset 0 0 0 1px #ffffff66}
+
+/* SagaraAI */
+html body #cherry-bubble{height:var(--btn);padding:0 14px 0 4px;gap:8px;font-size:12.5px}
+html body #cherry-bubble .ch-mono{width:calc(var(--btn) - 10px);height:calc(var(--btn) - 10px)}
+html body #cherry-bubble .ch-mono img{max-width:100%;max-height:100%}
+
+/* zoom: one slim tool pill */
+html body .zoom-ctl{right:18px!important;bottom:18px;gap:4px!important;padding:4px;border-radius:999px;background:#ffffffeb;border:1px solid #cfdbe9;box-shadow:0 8px 22px #0d2a5224;align-items:center}
+html body .zoom-ctl button{width:var(--tool)!important;height:var(--tool)!important;font-size:17px!important}
+html body .zoom-ctl .zl{width:var(--tool);border:0!important;background:transparent!important;font-size:10px!important;padding:2px 0!important}
+
+/* full screen */
+html body #ins-fullscreen{width:var(--tool)!important;height:var(--tool)!important;left:16px!important;bottom:16px;border-radius:10px}
+html body #ins-fullscreen svg{width:16px;height:16px}
+
+/* cards on the drawing */
+html body .hr-read button{height:2.1em;border-radius:999px}
+html body .pit-meter button{width:2.1em;height:2.1em}
+
+/* circuit 2 switches */
+html body .vent-controls section{border-radius:12px;padding:4px}
+html body .vent-controls button{min-height:var(--tool);padding:4px 8px;font-size:12.5px}
+html body .vent-controls [role=switch] span{padding:3px 7px}
+html body .vent-controls [role=switch] span:before{width:8px;height:8px}
+html body .vent-controls .fan-options button{min-height:30px;font-size:11.5px}
+html body.vent-compact .vent-controls{grid-template-columns:repeat(4,minmax(0,1fr));left:50px;width:calc(100% - 58px);gap:6px}
+html body.vent-compact:not(.cherry-open) .zoom-ctl{right:14px!important;bottom:104px!important}
+
+/* circuit 3 prompt and the circuit 2 mode picker */
+html body #next-step{padding:8px 16px;font-size:13px;border-radius:999px;bottom:14px}
+html body .vm .vm-grid.list .vm-btn{min-height:clamp(54px,7vh,calc(80px*var(--ui,1)));padding:8px 18px;gap:14px}
+html body .vm .vm-grid.list .vm-btn b{font-size:clamp(14px,1.3vw,calc(20px*var(--ui,1)))}
+
+/* ----- circuit 2 (ventilation): one-row header, one control dock, a wider drawing. Sizes and layout only. ----- */
+html body:not(.vent-compact):has(.vent-controls) .vent-controls{width:clamp(150px,12cqw,calc(210px*var(--ui,1)));gap:8px}
+html body:has(.vent-controls) .vent-controls button{font-weight:700}
+@media(max-width:760px){
+ html body:has(.vent-controls) header{gap:6px!important;flex-wrap:nowrap!important;padding:9px 8px 8px!important}
+ html body:has(.vent-controls) header .mode-select{order:0!important;flex:1 1 0!important;min-width:0;margin:0!important}
+ html body:has(.vent-controls) header .mode-select select{width:100%;min-width:0!important;padding:0 26px 0 12px!important;background-position:right 9px center!important;text-overflow:ellipsis}
+ html body:has(.vent-controls) header #start,html body:has(.vent-controls) header #reset{padding:0 11px!important;flex:0 0 auto}
+ html body:has(.vent-controls) header #start{min-width:0!important}
+ html body:has(.vent-controls) header .screens{gap:3px!important}
+ html body:has(.vent-controls) header .screens a{min-width:32px;padding:0 6px!important}
+}
+html body.vent-compact .vent-controls{width:calc(100% - 58px);grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:4px;border-radius:16px;background:#ffffffed;border:1px solid #bacde3;box-shadow:0 8px 22px #0d2a5224}
+html body.vent-compact .vent-controls section{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 4px}
+html body.vent-compact .vent-controls section:not([hidden])~section{border-left:1px solid #bacde3}
+html body.vent-compact .vent-controls [role=switch]{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:4px;min-height:52px;line-height:1.1;white-space:nowrap;font-size:12px}
+
+/* ----- circuit 2: toggle switches ----- */
+/* a real toggle switch for Blowers / Burners / Cooler / Interlocking */
+html body .vent-controls [role=switch] span{position:relative;display:block;flex:0 0 auto;width:38px;height:22px;padding:0;border-radius:99px;font-size:0;background:#e5ebf2;box-shadow:inset 0 0 0 1px #48596f55}
+html body .vent-controls [role=switch] span:before{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#48596f;transition:left .2s}
+html body .vent-controls [role=switch][aria-checked=true] span{background:#d8f4e5;box-shadow:inset 0 0 0 1px #087348}
+html body .vent-controls [role=switch][aria-checked=true] span:before{left:19px;background:#087348}
+
+/* narrow screens: switches in equal columns, zoom as a row above the dock */
+html body.vent-compact .vent-controls{display:flex;flex-wrap:wrap;align-items:flex-start}
+html body.vent-compact .vent-controls section:not([hidden]){flex:1 1 0;min-width:0}
+html body.vent-compact .vent-controls [role=switch]{white-space:normal;text-align:center}
+html body.vent-compact .vent-controls .fan-options button{white-space:nowrap;font-size:10.5px}
+html body.vent-compact:not(.cherry-open) .zoom-ctl{flex-direction:row;bottom:122px!important;right:14px!important}
+html body.vent-compact .zoom-ctl .zl{width:auto;padding:0 4px!important}
+
+/* a squarish window (not only a narrow one) also docks the switches along the bottom, so the drawing gets the full width */
+html body.vent-compact #circuit #viewport,html body.vent-compact #circuit #labels{bottom:84px}
+html body.vent-compact .vent-controls{top:auto;bottom:6px;transform:none;max-height:none}
+
+/* circuit 2: the frame is sized to the drawing (vent-fit.js) and centred on the page */
+html body:has(.vent-controls)>main{display:flex!important;flex-direction:column}
+html body:has(.vent-controls) #circuit{flex:0 0 auto;margin:auto;width:100%;height:100%}
+html body.vent-compact:has(.vent-controls) #circuit{margin:auto}   /* spare room below, for the zoom buttons */
+
+/* circuit 2: touch area over each burner thermometer (double tap opens it) */
+.gauge-tap{position:absolute;transform:translate(-50%,-50%);width:max(30px,calc(var(--k,1)*66px));height:max(30px,calc(var(--k,1)*66px));border:0;border-radius:50%;background:transparent;padding:0;z-index:4}
+html body.vent-compact .zoom-ctl{flex-direction:row!important;align-items:center;gap:2px!important;padding:3px}
+html body.vent-compact .zoom-ctl button{width:32px!important;height:32px!important;font-size:15px!important}
+html body.vent-compact .zoom-ctl .zl{width:auto;min-width:34px;padding:0 2px!important}
+
+/* circuit 2 with SagaraAI open on a wide screen: a slimmer panel and a taller switch bar, so less height is left over */
+@media(min-width:901px){
+ html body.cherry-open:has(.vent-controls){--chw:clamp(280px,17vw,340px)}
+ html body.vent-compact.cherry-open #circuit #viewport,html body.vent-compact.cherry-open #circuit #labels{bottom:124px}
+ html body.vent-compact.cherry-open .vent-controls [role=switch]{min-height:84px;font-size:17px;gap:10px}
+ html body.vent-compact.cherry-open .vent-controls [role=switch] span{width:60px;height:34px}
+ html body.vent-compact.cherry-open .vent-controls [role=switch] span:before{width:26px;height:26px;top:4px;left:4px}
+ html body.vent-compact.cherry-open .vent-controls [role=switch][aria-checked=true] span:before{left:30px}
+ html body.vent-compact.cherry-open .vent-controls .fan-options button{min-height:42px;font-size:14px}
+}
+
+/* "Choose a mode" (circuit 2): the entry screen's footer along the bottom */
+html body .vm:has(>.vm-foot){flex-direction:column}
+html body .vm>.vm-foot{flex:0 0 auto;height:auto;min-height:0;background:transparent;display:grid;justify-items:center;position:relative;z-index:1;padding:8px 24px 10px;border-top:1px solid #e6edf680;color:#b8901f;text-align:center;font:600 clamp(13px,1.1vw,calc(30px*var(--ui,1)))/1.35 "Kohinoor Devanagari","Nirmala UI","Mangal","Noto Sans Devanagari","Devanagari Sangam MN",sans-serif}
+html body .vm>.vm-foot span{font:italic 400 .8em/1.3 Georgia,serif;color:#53698a;letter-spacing:.06em}
+/* the home page's sea and patrolling submarines, behind the footer */
+html body .vm>.vm-in{position:relative;z-index:1}
+.vm-sea{position:fixed;left:0;right:0;bottom:0;height:16vh;min-height:110px;pointer-events:none;overflow:hidden;z-index:0}
+.vm-sea .sea{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.vm-sea .sea path{fill:url(#vmSeaG)}
+.vm-sea .sea.front path{fill:#2c63ad;opacity:.06}
+.vm-sea .w{animation:vmSwell 22s linear infinite}.vm-sea .w2{animation-duration:15s;animation-direction:reverse}
+.vm-sea .sub-run{position:absolute;left:0;bottom:36%;width:max(140px,12vw);animation:vmPatrol 70s linear infinite;animation-delay:-20s}
+.vm-sea .subm{width:100%;fill:#061631;opacity:.14;animation:vmBob 5s ease-in-out infinite}
+.vm-sea .sub-run.back{bottom:10%;width:max(120px,10vw);animation:vmPatrolBack 88s linear infinite;animation-delay:-30s}
+.vm-sea .sub-run.back .subm{transform-origin:center;scale:-1 1;opacity:.11;animation-duration:6s}
+@keyframes vmSwell{to{transform:translateX(-1600px)}}
+@keyframes vmPatrol{from{transform:translateX(-16vw)}to{transform:translateX(104vw)}}
+@keyframes vmPatrolBack{from{transform:translateX(104vw)}to{transform:translateX(-16vw)}}
+@keyframes vmBob{50%{transform:translateY(5px) rotate(-.6deg)}}
+
+/* phones held upright: smaller switch names, tighter labels, and a tip to turn the phone */
+@media (max-width:600px) and (orientation:portrait){
+  html body.vent-compact:not(.cherry-open) .vent-controls [role=switch]{font-size:9px;overflow-wrap:anywhere}
+  html body.vent-compact:not(.cherry-open) .vent-controls section:not([hidden]){padding:0 1px}
+  html body #circuit .drawing-label:not(.muted){font-size:6.5px;padding:1px 3px!important}
+}
+.turn-tip{display:none}
+@media (max-width:600px) and (orientation:portrait){
+  .turn-tip{display:block;position:fixed;left:12px;bottom:96px;z-index:35;width:max-content;max-width:calc(100vw - 100px);padding:10px 16px;border:1px solid #d9b349;border-radius:999px;background:#0d2a52;color:#fff;font:600 13px/1.3 Arial,sans-serif;cursor:pointer}
+  body:has(dialog[open],.vm,.cherry-open) .turn-tip{display:none}
+}
+
+/* circuit 2: the switch the current step asks for */
+html body .vent-controls [role=switch].next{outline:3px solid #d9b349;outline-offset:-2px;border-radius:12px;background:#fdf3d6}
