@@ -118,6 +118,9 @@ const DRAWING_DIR = (() => { const th = 3.927, ph = 1.02; return new THREE.Vecto
 // Transparent case, electrolyte, 12 plates, photo lid with nipple, rising bubbles and white vent vapour, in
 // battery units (W 1 × L 1.9 × H 2.8, base at y 0). `facing(up, back)` returns the rotation that shows it
 // at the drawing's angle to a camera looking along -back with screen-up `up` (the main circuit's top view).
+// client, 30 Dec 2026 ("make those J pipes like circuit 1"): the pit camera looks from th 1.12 and Circuit 1's cell view from
+// th 3.927, so the pit's J is turned by the difference to be seen at the same angle
+const PIT_J = { x: Math.sin(3.927 - 1.12), z: Math.cos(3.927 - 1.12) };
 function inletDownpipe(lid, width, height, through = false, low = false) {
   // Client, 6 Dec 2026: the blue inlet pipe inside the cell goes straight down from the lid and bends back up at the bottom.
   // Client, 26 Dec 2026: an anchor. The pipe goes straight down and two round arms sweep up from its foot, one to the
@@ -126,7 +129,7 @@ function inletDownpipe(lid, width, height, through = false, low = false) {
   // through: the lower part is also drawn over the plates, so the bends can be seen from every side of the cut-away cell.
   const { x, z } = low ? lid.hole : lid.nipple, R = width * 0.04, 
     // The two arms spread along the cell's long side; the battery-pit version (low) keeps them across it.
-    V = (a, y) => low ? new THREE.Vector3(a * width, -height * y, 0) : new THREE.Vector3(0, -height * y, a * width);
+    V = (a, y) => low ? new THREE.Vector3(a * width * PIT_J.x, -height * y, a * width * PIT_J.z) : new THREE.Vector3(0, -height * y, a * width);
   const glass = over => new THREE.MeshPhysicalMaterial({ color: 0x3aa0ff, emissive: 0x0b4fa8, emissiveIntensity: 0.35, transparent: true, opacity: 0.5,
     roughness: 0.08, metalness: 0, clearcoat: 1, depthWrite: false, depthTest: !over });
   const add = (curves, over, name) => {
@@ -178,7 +181,7 @@ function anchorBubbles(lid, group, H, surface) {
     for (let i = 0; i < n; i++) {
       const side = i < per ? -1 : 1, a = rnd(i + 50), b = rnd(i + 90); ph[i] += dt * 0.4 * (0.85 + 0.3 * a); if (ph[i] >= 1) ph[i] -= 1;
       const t = ph[i], open = Math.min(1, t * 5), end = Math.min(1, (1 - t) * 14);   // leaves the mouth small, then opens out; shrinks away at the surface
-      d.position.set(side * X + open * (0.05 * (a - 0.5) + 0.018 * Math.sin(t * 15 + i * 2.1)), y0 + t * (surface - y0), z0 + open * (0.1 * (b - 0.5) + 0.018 * Math.cos(t * 13 + i * 1.3)));
+      d.position.set(side * X * PIT_J.x + open * (0.05 * (a - 0.5) + 0.018 * Math.sin(t * 15 + i * 2.1)), y0 + t * (surface - y0), z0 + side * X * PIT_J.z + open * (0.1 * (b - 0.5) + 0.018 * Math.cos(t * 13 + i * 1.3)));
       d.scale.setScalar((0.017 + 0.02 * b) * (0.55 + 0.45 * open + 0.25 * t) * end); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -293,7 +296,7 @@ export function createVapour(count = 700) {
 
 export function openBatteryDetail({ side, pressure, title }) {
   if (!dlg) build();
-  dlg.querySelector('h2').textContent = title || 'Battery cell · ' + (side === 'stbd' ? 'STBD' : 'PORT') + ' — transparent with air bubbling';
+  dlg.querySelector('h2').textContent = 'Battery cell · 3D';   // client, 30 Dec 2026: only this as the heading
   const sp = dlg.querySelector('#bd-sp');
   sp.value = String(Math.min(+sp.max, Math.max(+sp.min, pressure)));
   dlg.showModal();

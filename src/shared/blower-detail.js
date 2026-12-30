@@ -24,6 +24,7 @@ const css = `
 #blower-detail .bl-status{display:flex;justify-content:space-between;margin-top:10px;font-variant-numeric:tabular-nums}
 #blower-detail .bl-meter{height:6px;border-radius:3px;background:#dde5e9;overflow:hidden;margin-top:6px}#blower-detail .bl-meter>div{height:100%;width:0;background:linear-gradient(90deg,#4f8fc4,#9fd0f0)}
 #blower-detail .bl-check{display:flex;gap:6px;align-items:center;margin-top:10px;color:#6b7a80;cursor:pointer}
+#blower-detail.is-blower .bl-row,#blower-detail.is-blower .bl-status,#blower-detail.is-blower .bl-meter,#blower-detail.is-blower .bl-check{display:none}
 #blower-detail .bl-warn{margin-top:8px;color:#c0392b;font-size:13px;min-height:1em}
 #blower-detail .bl-hint{position:absolute;right:12px;bottom:12px;color:#6b7a80;font-size:12px}
 #blower-detail .bl-views{display:flex;gap:6px;align-items:center}#blower-detail .bl-views button[aria-pressed="true"]{background:#1d4f6e;border-color:#1d4f6e;color:#fff}
@@ -36,6 +37,7 @@ export function openBlowerDetail(opts) {
   if (!dlg) build();
   dlg.querySelector('h2').textContent = opts.title + ' — 3D view';
   dlg.querySelector('h3').textContent = opts.title;
+  dlg.classList.toggle('is-blower', (opts.kind || 'blower') === 'blower');   // client, 30 Dec 2026: a blower view shows Power only
   api.source = opts; api.show(opts.kind || 'blower'); api.sync();
   dlg.showModal();
   api.resize(); api.start();
@@ -104,7 +106,7 @@ function build() {
   // both models are loaded once; the one for the opened part is shown
   let rotor = null, kind = 'blower', rate = MAX_REV_PER_S;
   const models = {}, KINDS = {
-    blower: { load: loadBlower, rotor: 'Rotor', rate: MAX_REV_PER_S, target: [-0.15, 0.38, -0.05], r: 2.2, sub: 'P-31 blower · 3D model · drag to turn, pinch or scroll to zoom', what: 'Fan', q: 'Airflow', hint: 'Power and Speed run this blower on the circuit' },
+    blower: { load: loadBlower, rotor: 'Rotor', rate: MAX_REV_PER_S, target: [-0.15, 0.38, -0.05], r: 2.2, sub: 'P-31 blower · 3D model · drag to turn, pinch or scroll to zoom', what: 'Fan', q: 'Airflow', hint: 'Power runs this blower on the circuit' },
     gauge: { load: () => Promise.resolve(makeGauge()), rotor: 'Needle', rate: 0, target: [0, 0.06, 0.05], r: 1.5, sub: 'Pressure gauge (PG) · 0–4 kg/cm² · drag to turn, pinch or scroll to zoom', what: 'Gauge', q: 'Pressure', hint: 'Reads the live pressure at this tapping on the circuit' },
     pump: { load: loadPump, rotor: 'Shaft', rate: PUMP_REV_PER_S, target: [-0.1, 0.25, 0], r: 2.4, sub: 'Cooling-water pump set · Blender model · drag to turn, pinch or scroll to zoom', what: 'Pump', q: 'Water flow', hint: 'Power and Speed run this pump on the circuit' }
   };

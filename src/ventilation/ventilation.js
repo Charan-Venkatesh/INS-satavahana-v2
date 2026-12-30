@@ -991,8 +991,9 @@ function allOff() {
   for (const p of parts.values()) { if (p.wheel) p.wheelTarget = p.closedAngle; if (p.blade) p.bladeTarget = Math.PI / 2; }
 }
 function showRunState() { startBtn.innerHTML = S.running ? '<span>Ⅱ</span> Pause' : '<span>▶</span> Start'; startBtn.setAttribute('aria-pressed', String(S.running)); }
-startBtn.addEventListener('click', () => { S.running = !S.running; if (!S.running) { allOff(); mode = 0; crack114 = crack126 = false; } else { S.flap.a = S.flap.b = true; for (const id of ['fa', 'fb']) parts.get(id).bladeTarget = 0; } showRunState(); syncControls(); });   // 103 opens automatically with Start     // Pause: everything closes and stops, as on screen 1
-resetBtn?.addEventListener('click', () => { S.running = false; mode = 0; crack114 = crack126 = false; allOff(); Object.assign(S.pit, initial().pit); showRunState(); syncControls(); notify('Circuit reset — all valves closed, H₂ cleared.', true); });
+startBtn.addEventListener('click', () => { S.running = !S.running; if (!S.running) { allOff(); crack114 = crack126 = false; } else openAtStart(); showRunState(); syncControls(); });   // Pause: everything closes and stops, the chosen mode stays (client, 30 Dec 2026). Start opens what the mode begins with
+// client, 30 Dec 2026: Reset puts the circuit back to the start of the chosen mode; it does not leave the mode
+resetBtn?.addEventListener('click', () => { if (mode) { chooseMode(mode); notify('Circuit reset — Mode ' + mode + ' is back at its start.', true); return; } S.running = false; mode = 0; crack114 = crack126 = false; allOff(); Object.assign(S.pit, initial().pit); showRunState(); syncControls(); notify('Circuit reset — all valves closed, H₂ cleared.', true); });
 showRunState();
 
 
@@ -1387,16 +1388,16 @@ function burnerLook(p, dt) {
 // ---- i on the burners, cooler and filter (blowers and batteries already have theirs)
 function infoCard(title, text, rows) {
   const w = document.createElement('div'); w.className = 'vinfo-card'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', title);
-  const draw = () => '<div><h2>' + title + '</h2><p>' + text + '</p><dl>' + rows().map(([a, b]) => '<dt>' + a + '</dt><dd>' + b + '</dd>').join('') + '</dl><button type="button">Close</button></div>';
+  const draw = () => '<div><h2>' + title + '</h2>' + (text ? '<p>' + text + '</p>' : '') + (rows().length ? '<dl>' + rows().map(([a, b]) => '<dt>' + a + '</dt><dd>' + b + '</dd>').join('') + '</dl>' : '') + '<button type="button">Close</button></div>';
   w.innerHTML = draw(); document.body.append(w); const t = setInterval(() => { const sc = w.querySelector('dl'); if (sc) sc.outerHTML = '<dl>' + rows().map(([a, b]) => '<dt>' + a + '</dt><dd>' + b + '</dd>').join('') + '</dl>'; }, 400);
   const close = () => { clearInterval(t); w.remove(); }; w.addEventListener('click', e => { if (e.target === w || e.target.tagName === 'BUTTON') close(); });
 }
 const tempWord = t => t < 40 ? 'Blue · below 40 °C' : t <= 70 ? 'Orange · 40–70 °C' : 'Red · above 70 °C';
 const MORE_INFO = [
-  ['h1', 752, 380, () => infoCard('H₂ burner 1', 'Catalytic hydrogen burner. Pit air passes through it after FLAP 103 and the hydrogen given off by the batteries is recombined with oxygen, which heats the air.', () => [['Temperature', burnerReading('a') + ' °C'], ['Colour', heating && S.burn.a && burnerT > 0 ? tempWord(burnerT) : 'Off'], ['Air through it', Math.round(flows.qa) + ' m³/h'], ['Flap 103', S.flap.a ? 'OPEN' : 'CLOSED']])],
-  ['h2', 582, 545, () => infoCard('H₂ burner 2', 'Second catalytic hydrogen burner, in parallel with burner 1 behind its own FLAP 103.', () => [['Temperature', burnerReading('b') + ' °C'], ['Colour', heating && S.burn.b && burnerT > 0 ? tempWord(burnerT) : 'Off'], ['Air through it', Math.round(flows.qb) + ' m³/h'], ['Flap 103', S.flap.b ? 'OPEN' : 'CLOSED']])],
-  ['clr', 960, 470, () => infoCard('Cooler', 'Air cooler after the burners. It takes the heat added by the burners back out before the air reaches blowers 1 and 2 (valves 109 / 110).', () => [['Air through it', Math.round(flows.qm) + ' m³/h'], ['Cooler', coolerWater ? 'ON' : 'OFF'], ['Outlet temperature', Math.round(coolerWater ? S.pit.Tcool : Math.max(S.pit.Tcool, burnerT)) + ' °C'], ['Air velocity (V)', flows.velocity.toFixed(1) + ' m/s']])],
-  ['flt', 440, 720, () => infoCard('Filter', 'Filter on the suction line after valve 122. It cleans the pit air before the H₂ burners.', () => [['Valve 122', S.open.v122 ? 'OPEN' : 'CLOSED'], ['Air through it', Math.round(flows.qm) + ' m³/h']])]
+  ['h1', 752, 380, () => infoCard('H₂ burner 1', '', () => [])],
+  ['h2', 582, 545, () => infoCard('H₂ burner 2', '', () => [])],
+  ['clr', 960, 470, () => infoCard('Cooler', '', () => [])],
+  ['flt', 440, 720, () => infoCard('Filter', '', () => [])]
 ].map(([id, x, y, open]) => { const b = document.createElement('button'); b.className = 'vinfo'; b.setAttribute('aria-label', id + ' details'); b.innerHTML = '<span>i</span>'; b.addEventListener('click', open); labelsRoot.append(b); return { id, x, y, button: b }; });
 SPOTS.push(...MORE_INFO);
 for (const o of SPOTS) if (!o.id.startsWith('cells')) o.button.classList.add('main');
@@ -1449,10 +1450,13 @@ function freshStart() {
   for (const p of parts.values()) if (p.type === 'blower') p.speed = 0;
   for (const k in S.set) S.set[k] = 1;
 }
+function openAtStart() {   // what a mode begins with
+  if (mode !== 4) { S.flap.a = S.flap.b = true; for (const id of ['fa', 'fb']) parts.get(id).bladeTarget = 0; }      // 103 opens (Modes 1, 2, 3, 5), all other ports shut
+  if (mode === 3) for (const k of ['vin', 'v123']) { S.open[k] = true; const p = [...parts.values()].find(q => q.type === 'valve' && q.key === k); if (p?.wheel) p.wheelTarget = p.openAngle; }   // client: 118, 123 and 103 open with Mode 3
+}
 function chooseMode(m) {
   mode = m; crack114 = crack126 = false; modeWarned = processWrong = ''; freshStart(); S.running = true; showRunState(); syncControls();
-  if (m !== 4) { S.flap.a = S.flap.b = true; for (const id of ['fa', 'fb']) parts.get(id).bladeTarget = 0; }      // 103 opens (Modes 1, 2, 3, 5), all other ports shut
-  if (m === 3) for (const k of ['vin', 'v123']) { S.open[k] = true; const p = [...parts.values()].find(q => q.type === 'valve' && q.key === k); if (p?.wheel) p.wheelTarget = p.openAngle; }   // client: 118, 123 and 103 open with Mode 3
+  openAtStart();
   notify(MODES[m].title + (m === 4 ? ' — all ports closed' : ' — 103 opened, all other ports closed'), true); drawModes(); drawModeBar();
   if (!preparing) window.dispatchEvent(new Event('ins-new-session'));
   document.querySelectorAll('.port-no').forEach((el, i) => { if (PORTS[i][0] === 'fa' || PORTS[i][0] === 'fb') { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } });
