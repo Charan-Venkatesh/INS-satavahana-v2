@@ -1798,7 +1798,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
     v114: 'Valve 114 lets the air from the blower line out into the compartment.', v117: 'Valve 117 returns the air to the battery pit, so it goes round again in a closed cycle.', crack: 'The second tap leaves 114 only slightly open. A small part of the air goes into the compartment and the rest returns to the pit through 117.',
     burners: 'The H2 burners burn the hydrogen off the pit air. They fire once the interlocking switch is also on.', interlock: 'With the interlocking on, the burners fire only while a blower is drawing air through them.',
     v122: 'Valve 122 leads the pit air to the filter, which cleans it before the H2 burners burn off the hydrogen.',
-    vin: 'Valve 118 lets fresh air in from outside.', v134: 'In an urgent dive, valve 134 and the galley blower take the battery air away quickly.', bg: 'The galley blower helps move the air during an urgent dive.',
+    vin: 'Valve 118 lets fresh air in from outside.', v134: 'In an urgent dive, valve 134 and the galley blower take the battery air away quickly.', bg: 'The galley blower also pulls air from the battery pit and sends it into the compartment.',
     std: 'The Standard Blower draws the air out of the battery pit and sends it overboard.', aiu: 'The Supply Blower draws in fresh air and sends it through the cooler and the Klinket into the third compartment.', v128: 'Valve 128 leads the pit air to the Standard Blower.', v125: 'Valve 125 lets the air from the Standard Blower go overboard.',
     v123: 'Valve 123 lets the pit air out into the exhaust line.', v58: 'The Klinket 58 lets the pit air pass into the engine room line.', kl: 'The Klinket lets the fresh air from the blower pass into the compartment line.', exb: 'The Exhaust Blower draws the air out of the battery pit and sends it overboard.', vexA: 'This valve lets the pit air into the Exhaust Blower.', vexB: 'This valve lets the air from the Exhaust Blower go overboard.'
   };
@@ -1808,7 +1808,8 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
   initCoach({
     circuit: 'Circuit 2 · Battery ventilation systems',
     get intro() {                                              // Modes 3 and 4 do not use the burners
-      return mode === 3 ? 'This mode draws the air and its hydrogen out of the battery pit with the Exhaust Blower, while the Supply Blower sends in fresh air. Valves 118, 123 and 103 are already open.'
+      return mode === 1 ? 'This circuit draws the air out of the battery pit to remove the hydrogen which is released by the cells. The hydrogen is then burned in the hydrogen burners.'
+        : mode === 3 ? 'This mode draws the air and its hydrogen out of the battery pit with the Exhaust Blower, while the Supply Blower sends in fresh air to the compartment. Valves 118, 123 and 103 are already open.'
         : mode === 4 ? 'This mode draws the air and its hydrogen out of the battery pit with the Standard Blower. The H2 burners are not used in this mode.'
         : 'This circuit draws the air out of the battery pit to remove the hydrogen the cells give off, and burns the hydrogen in the H2 burners.';
     },
@@ -1818,7 +1819,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
       if (i >= st.length) return { text: m.title.split(' · ')[1] + ' is complete.' + (m.note ? ' ' + m.note + '.' : ''), ids: [], done: true };
       if (!S.running) return { text: 'Press Start to switch the circuit on.', ids: ['start'], done: false, why: WHY.start };
       const ids = want(st[i]), k = ids[0];
-      return { text: 'Mode ' + mode + ' · Step ' + (i + 1) + ' of ' + st.length + ' · ' + st[i][0], ids, done: false, why: /^Crack 114/.test(st[i][0]) ? WHY.crack : WHY[k] || WHY[{ fb: 'fa' }[k]] || '' };
+      return { text: 'Mode ' + mode + ' · Step ' + (i + 1) + ' of ' + st.length + ' · ' + st[i][0], ids, done: false, why: /^Crack 114/.test(st[i][0]) ? WHY.crack : k === 'v114' && mode !== 5 ? '' : k === 'vin' && mode === 4 ? 'Valve 118 lets fresh air in from the compartment.' : WHY[k] || WHY[{ fb: 'fa' }[k]] || '' };
     },
     ahead() {                                                 // everything Training will say in this mode
       const m = MODES[mode]; if (!m) return [];

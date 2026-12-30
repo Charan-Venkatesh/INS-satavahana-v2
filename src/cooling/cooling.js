@@ -1310,7 +1310,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
     // client: Training shows the whole circuit, not only the first panel — every system, both pumps, salinometer, ion exchange, air blowing
     tour: [
       { title: 'Pump 40/15', say: 'Pump 40/15 is the larger pump. It cools the panels, the battery breakers and the battery cells.', steps: [
-        { ids: ['start'], text: 'Press Start to switch the cooling circuit on.', why: 'Nothing opens by itself. Every valve is opened by hand.' },
+        { ids: ['start'], text: 'Press Start to switch the cooling circuit on.', why: 'Nothing opens by itself. Every valve is opened manually.' },
         { ids: ['p1'], text: 'Start pump 40/15. The water comes up to discharge valve 84 and waits there.', why: 'Only one pump runs at a time.' },
         { ids: ['v84'], text: 'Open discharge valve 84. The water goes up the supply main to valves 41 and 49.', why: WHY.v84 },
         { ids: ['v41'], text: 'Open isolating valve 41.', why: WHY.v41 },
@@ -1333,7 +1333,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
         { ids: ['v46', 'v54', 'v50'], text: 'Shut 46, then open 54 and 50 again. Both coolers are back in service.', why: 'Valve 46 is normally kept shut.' }] },
       { title: 'Salinometer', say: 'The salinometer, CM, checks that the distilled water stays pure.', steps: [
         { ids: ['v39'], text: 'Open valve 39. Water from the pump outlet goes towards the salinometer.', why: WHY.v39 },
-        { ids: ['v36', 'v91'], text: 'Open valves 36 and 91. The water passes the salinometer and returns to the pump suction.', why: 'CM shows the salinity. A rise means salts are building up in the water, for example from pipeline rusting.' }] },
+        { ids: ['v36', 'v91'], text: 'Open valves 36 and 91. The water passes the salinometer and returns to the pump suction. The salinometer shows the salinity of the DM water.', why: 'If the reading rises, salt content is mixing with the water.' }] },
       { title: 'Ion exchanger', say: 'The ion-exchange filter takes the ions out of the water, so the distilled water does not conduct electricity.', steps: [
         { ids: ['v36', 'v34'], show: 'v34', text: 'Shut valve 36 and open valve 34. The water now runs through the ion-exchange filter, past the salinometer and back to the suction.', why: 'Valve 98 stays shut, so the filtered water passes the salinometer before it returns to the suction.' },
         { ids: ['v34', 'v39', 'v91'], text: 'Shut valves 34, 39 and 91 once the water is pure again.', why: 'The loop is back to normal cooling.' }] },

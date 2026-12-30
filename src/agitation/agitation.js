@@ -1056,9 +1056,9 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming 
 {
   const SIDE={port:'PORT',stbd:'STBD'},btn=id=>document.querySelector('#labels .part-button[data-part="'+id+'"]');
   const SAY={                                                 // each step's words, shared by the steps and by ahead()
-    start:['Press Start to switch the agitation air supply on.','The branch shut-off valves are opened separately.'],
-    shutoff:S=>['Tap the '+S+' shut-off valve. Its wheel turns, and the auto reducer and filter come on with it.','The shut-off valve lets the air into the '+S+' branch. The auto reducer brings the 45 kg/cm² supply down to 0.45 kg/cm², and the filter cleans the air.'],
-    hand:S=>['Tap the '+S+' hand reducer, a few times, until it reads 0.13 to 0.16 kg/cm² and turns green.','The hand reducer sets the final agitation pressure. 0.13 to 0.16 kg/cm² gently bubbles the air through the cells without forcing out electrolyte.'],
+    start:['Press Start to switch the IP or DRY air supply on.','Air fills the main pipe and stops at the PORT and STBD shut-off valves.'],
+    shutoff:S=>['Tap the '+S+' shut-off valve. Its wheel turns, and the auto reducer comes on by itself.','The shut-off valve lets the air into the '+S+' branch. The auto reducer brings the 45 kg/cm² supply down to 0.45 kg/cm².'],
+    hand:S=>['Tap the '+S+' hand reducer, a few times, until it reads 0.13 to 0.16 kg/cm² and turns green.','The hand reducer sets the final agitation pressure. 0.13 to 0.16 kg/cm² gently bubbles the air through the cells without forcing out electrolyte. After the hand reducer, the air passes through the filter, which cleans it.'],
     done:'Both branches are agitating: air at 0.13 to 0.16 kg/cm² bubbles through the PORT and STBD cells. The PG gauges show the line pressure.'};
   initCoach({
     circuit:'Circuit 1 · Battery Agitation system',
