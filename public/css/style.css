@@ -246,3 +246,6 @@ html body .vm>.vm-in{position:relative;z-index:1}
 
 /* circuit 2: the switch the current step asks for */
 html body .vent-controls [role=switch].next{outline:3px solid #d9b349;outline-offset:-2px;border-radius:12px;background:#fdf3d6}
+
+/* circuit 3: no next-step bar under the drawing */
+html body #next-step{display:none!important}

@@ -479,15 +479,11 @@ for (const [name, pit] of Object.entries(PITS)) {
     scene.add(b.group);
     batteries.push({ b, sc, pit: name });
   }
-  // vent hose: each cell's nipple is joined to the next cell's, in a clear hose arching over the lid
-  const row = batteries.filter(q => q.pit === name), hoseM = new T.MeshLambertMaterial({ color: 0xe0b84a, emissive: 0x6a4a08 });
+  // water hoses, as in the pit's 3D view (client, 30 Dec 2026): a loop joins the two posts of each cell, an arch joins one
+  // cell to the next, and the two end posts lead to the pit walls
+  const row = batteries.filter(q => q.pit === name);
   row.forEach(q => q.b.group.updateMatrixWorld(true));
-  for (let i = 0; i + 1 < row.length; i++) {
-    const [p0, p1] = [row[i], row[i + 1]].map(q => q.b.nipple.clone().multiplyScalar(1).applyMatrix4(q.b.group.matrixWorld)), sc = row[i].sc, up = 1.5 * sc;
-    const lift = (z, y) => new T.Vector3(0, y, z), mid = p0.clone().lerp(p1, .5).add(lift(-2.2 * sc, up));   // the plan is seen from above: the arch bulges up the screen (toward -z)
-    const curve = new T.CatmullRomCurve3([p0.clone(), p0.clone().add(lift(-.9 * sc, up * .6)), mid, p1.clone().add(lift(-.9 * sc, up * .6)), p1.clone()]);
-    const hose = new T.Mesh(new T.TubeGeometry(curve, 60, Math.max(1.8, .07 * sc), 12, false), hoseM); hose.renderOrder = 6; scene.add(hose);
-  }
+  const hm=pit.hoseM=new T.MeshStandardMaterial({color:'#8ec6f0',roughness:.18,metalness:.05}),fm=new T.MeshStandardMaterial({color:'#3b4248',roughness:.5,metalness:.6});const tip=(q,x,z)=>new T.Vector3(x,3.14,z).applyMatrix4(q.b.group.matrixWorld);const seg=(pts,n)=>{const m=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n,1.5,10,false),hm);m.renderOrder=6;scene.add(m)};const collar=p=>{const c=new T.Mesh(new T.CylinderGeometry(2.3,2.3,4.5,12),fm);c.rotation.x=Math.PI/2;c.position.copy(p);c.renderOrder=7;scene.add(c)};const lift=(p,dx,up)=>new T.Vector3(p.x+dx,p.y+4,p.z-up);const hose=(a,b,h)=>{const s=b.x-a.x;seg([a,lift(a,0,h*.6),lift(a,s*.2,h),lift(b,-s*.2,h),lift(b,0,h*.6),b],80);collar(a);collar(b)};const T0=row.map(q=>({bl:tip(q,-.26,-.76),br:tip(q,.26,-.76),fl:tip(q,-.26,.76),fr:tip(q,.26,.76)}));T0.forEach(c=>hose(c.bl,c.br,19));for(let i=0;i+1<T0.length;i++)hose(T0[i].fr,T0[i+1].fl,11);const ends=name==='III'?[1272,1243]:[1370,1340],wl=P(pit.x0,ends[0]),wr=P(pit.x1,ends[1]);const end=(a,w,d)=>{const y=a.y;seg([a,lift(a,0,9),lift(a,d*7,12),new T.Vector3(w.x-d*7,y,Math.min(a.z,w.z)),new T.Vector3(w.x-d*2,y,w.z),new T.Vector3(w.x,y,w.z)],80);collar(a)};end(T0[0].fl,wl,-1);end(T0[T0.length-1].fr,wr,1);
 }
 
 // ---------------------------------------------------------------- pumps (Blender pump set) seen from the side, as drawn:
@@ -1157,17 +1153,13 @@ function layout() {
   const pr = Math.min(sharpRatio(), 8192 / Math.max(1, w)); if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);   // wide canvas: keep it within the GPU's size limit
   renderer.setSize(w, h);
   const PW = (WX(1813) - WX(123)) * 1.035, PH = 1150 * 1.035, cx = (WX(1813) + WX(123)) / 2, cz = 905 - 786;
-  // fit the drawing to the screen, clear of the zoom buttons (bottom right) and the next-step bar (bottom centre):
-  // on a tall screen it sits at the top with the buttons below it; otherwise it keeps a strip free on the right
-  const cr = circuit.getBoundingClientRect(), zc = document.querySelector('.zoom-ctl')?.getBoundingClientRect(), ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
-  const zW = zc?.width ? cr.right - zc.left + 10 : 96 * ui, zH = zc?.height ? cr.bottom - zc.top + 10 : 290 * ui, bH = Math.max(guideEl.offsetHeight, 46 * ui) + 26;
-  let fs = Math.min(w / PW, (h - bH) / PH), ox, oy;
-  if (h - PH * fs >= zH) { ox = (w - PW * fs) / 2; oy = Math.min(10, (h - PH * fs - zH) / 2); }
-  else { fs = Math.min((w - zW) / PW, (h - bH) / PH); ox = Math.max(0, (w - zW - PW * fs) / 2); oy = Math.max(0, (h - bH - PH * fs) / 2); }
-  const hw0 = w / fs / 2, hh0 = h / fs / 2, bx = cx - PW / 2 - ox / fs + hw0, bz = cz - PH / 2 - oy / fs + hh0;
+  // the drawing fills the screen, centred; the zoom buttons sit over its bottom right corner
+  // where the screen is taller than the drawing it is spread up to 28 % to use the height
+  const fs = Math.min(w / PW, (h - 8) / PH), k = Math.min(1.28, (h - 8) / (PH * fs)), ox = (w - PW * fs) / 2, oy = (h - PH * fs * k) / 2;
+  const hw0 = w / fs / 2, hh0 = h / (fs * k) / 2, bx = cx - PW / 2 - ox / fs + hw0, bz = cz - PH / 2 - oy / (fs * k) + hh0;
   let hw = hw0 / Z.z, hh = hh0 / Z.z; Z.px = Math.max(-hw0 * (1 - 1 / Z.z), Math.min(hw0 * (1 - 1 / Z.z), Z.px)); Z.py = Math.max(-hh0 * (1 - 1 / Z.z), Math.min(hh0 * (1 - 1 / Z.z), Z.py));   // zoom / pan
   Object.assign(camera, { left: bx + Z.px - hw, right: bx + Z.px + hw, top: -(bz + Z.py) + hh, bottom: -(bz + Z.py) - hh }); camera.updateProjectionMatrix();
-  pxPerUnit = h / (2 * hh);
+  pxPerUnit = w / (2 * hw);
   for (const p of parts.values()) {
     const [sx, sy] = screenPoint(p.x, p.y), s = Math.max(44, p.size * pxPerUnit);
     Object.assign(p.button.style, { left: sx + 'px', top: sy + 'px', width: s + 'px', height: s + 'px', minWidth: '44px', minHeight: '44px' });
@@ -1238,6 +1230,7 @@ function frame(now) {
   for (const { b, sc, pit } of batteries) {
     const coil = pit === 'III' ? coil3 : coilF;
     b.update(dt, coil.vflow ? .45 : 0, px * sc);
+    PITS[pit].hoseM.color.set(coil.vflow ? '#2f86dd' : '#8ec6f0');   // blue while water runs through the pit
   }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
