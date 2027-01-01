@@ -78,7 +78,7 @@ const mat = {
 // ---------------------------------------------------------------- backdrop and battery pit
 // Interactive backdrop (as on screen 1): soft sea-blue light drifting over a faint engineering grid, a ripple where the
 // screen is touched and a light that follows the pointer. It tints blue while the circuit runs, green when the chosen
-// mode is complete, and pulses red on an H₂ alarm or a wrong-process warning. Drawn first, filling the camera frame.
+// mode is complete, and pulses red on an Hydrogen alarm or a wrong-process warning. Drawn first, filling the camera frame.
 const RIPPLES = 8;
 const backdrop = (() => {
   const u = { uTime: { value: 0 }, uCenter: { value: new T.Vector2() }, uHalf: { value: new T.Vector2(1, 1) }, uFlow: { value: 0 }, uOk: { value: 0 }, uVent: { value: 0 },
@@ -191,7 +191,7 @@ function trimEnds(pts, a, b) {
   mv(0, 1, a); mv(q.length - 1, q.length - 2, b); return q;
 }
 const chevronShape = new T.Shape([new T.Vector2(-9, -11), new T.Vector2(3, 0), new T.Vector2(-9, 11), new T.Vector2(-3, 0)]);
-// from / to: node names; key: which flow (m³/h) it carries; air: 'dirty' (pit air with H₂), 'clean' (treated) or 'room'
+// from / to: node names; key: which flow (m³/h) it carries; air: 'dirty' (pit air with Hydrogen), 'clean' (treated) or 'room'
 const hoseMat = new T.MeshPhysicalMaterial({ color: '#efe4b8', roughness: .12, transmission: PHONE ? 0 : .35, thickness: 3, transparent: true, opacity: .85, side: T.DoubleSide });   // no transmission pass on phones   // screen 1 battery hose
 function pipe(from, to, key, pts, air, { r = 13, curve = null } = {}) {
   if (!curve) pts = trimEnds(pts, FACE[from] || 0, FACE[to] || 0);
@@ -466,7 +466,7 @@ function blower(id, x, y, width, title, connect, mirror = false) {
   }).catch(e => { console.error('Blower model failed', e); const w = document.querySelector('#vent-warning'); if (w) { w.textContent = '⚠ Blower model did not load: ' + (e?.message || e); w.className = ''; w.style.opacity = '1'; } });
   return p;
 }
-// H₂ burner: a steel box with a smoked-glass top, so the fire inside shows from above. A row of nozzles on the burner
+// Hydrogen burner: a steel box with a smoked-glass top, so the fire inside shows from above. A row of nozzles on the burner
 // bed carries flames that flicker and grow with the burner temperature; the bed and walls glow when hot.
 function burner(id, key, x, y, title) {
   const g = new T.Group(); g.position.copy(P(x, y, PIPE_Y)); scene.add(g);
@@ -493,7 +493,7 @@ function burner(id, key, x, y, title) {
   const face = new T.Mesh(new T.PlaneGeometry(W - 4, D - 4), new T.MeshBasicMaterial({ map: ftex, transparent: true, toneMapped: false }));
   face.rotation.x = -Math.PI / 2; face.position.y = H / 2 + 1.5; face.renderOrder = 10; g.add(face);
   const lg = new T.Group(); lg.position.set(66, 0, -46); g.add(lg);
-  return addPart(id, 'burner', x, y, title, 110, { key, lamp: lamp(lg, 9, 24), mat: m, glow, nozzles, ember, face: { c: fc, tex: ftex, shown: '' }, label: title.replace('H₂ burner', 'H₂ BURNER') });
+  return addPart(id, 'burner', x, y, title, 110, { key, lamp: lamp(lg, 9, 24), mat: m, glow, nozzles, ember, face: { c: fc, tex: ftex, shown: '' }, label: title.replace('Hydrogen burner', 'HYDROGEN BURNER') });
 }
 function diamond(x, y, kind) {
   const coil = on => canvasTexture(128, (c, s) => {          // cooler face: serpentine water coil, blue when running, grey when off
@@ -579,7 +579,7 @@ pipe('vent', 'TV', 'draught', [[300, 320], [300, 360], [270, 360]], 'room');   /
 pipe('J', 'H', 'header', [[270, 1095], [385, 1095]], 'dirty');
 pipe('H', 'v122', 'qm', [[385, 1095], [385, 1000]], 'dirty');
 pipe('H', 'v134', 'qgPit', [[385, 1095], [520, 1095], [520, 990]], 'dirty');
-// treatment: 122 → 101 → filter → flaps 103 → H₂ burners → TC → cooler → TC → split to 109 / 110
+// treatment: 122 → 101 → filter → flaps 103 → Hydrogen burners → TC → cooler → TC → split to 109 / 110
 pipe('v122', 'flt', 'qm', [[385, 1000], [385, 760]], 'dirty');
 pipe('flt', 'S1', 'qm', [[385, 760], [385, 585]], 'dirty');
 pipe('S1', 'fa', 'qa', [[385, 585], [385, 440], [490, 440]], 'dirty');
@@ -620,8 +620,8 @@ valve('v134', 520, 990, true, 'Valve 134', 'right');
 flap('fa', 'a', 490, 440, 'Flap 103 (burner 1)');
 flap('fb', 'b', 490, 585, 'Flap 103 (burner 2)');
 Object.assign(valve('fg', 560, 825, true, 'Galley flap', 'right'), { type: 'flap', key: 'g' });   // drawn as a valve
-burner('h1', 'a', 640, 440, 'H₂ burner 1');
-burner('h2', 'b', 650, 585, 'H₂ burner 2');
+burner('h1', 'a', 640, 440, 'Hydrogen burner 1');
+burner('h2', 'b', 650, 585, 'Hydrogen burner 2');
 // blowers: suction pipe into the eye, discharge from the red outlet up to the common line (drawing: outlets up, then right)
 // blowers: suction pipe into the eye, discharge from the red outlet up to the common line (drawing: outlets up, then right)
 const suction = (x0, y, x1, h) => [[x0, y], [x0 + 45, y], [x0 + 70, y, h], [x1, y, h], [x1, y, PIPE_Y]];
@@ -665,7 +665,7 @@ function coolerLook(on) {
   coolWater.emissive.set(on ? '#0d4d73' : '#000000'); coolWater.emissiveIntensity = on ? .5 : 0;
 }
 const FILTER_IDLE = new T.Color('#8e9ca3'), filterCol = FILTER_IDLE.clone();
-{ // 101 · H₂ sensor, as drawn ( -ᑕ‖—| ): short tail, a cup open to the right, a double bar, then the line into the pipe
+{ // 101 · Hydrogen sensor, as drawn ( -ᑕ‖—| ): short tail, a cup open to the right, a double bar, then the line into the pipe
   const g = new T.Group(); g.position.copy(P(372, 890, SYM_Y)); g.position.x -= 372; scene.add(g);
   symLine(g, 318, 0, 328, 0, 3.5);                                   // tail
   symLine(g, 330, -11, 330, 11, 3.5); symLine(g, 330, -11, 342, -11, 3.5); symLine(g, 330, 11, 342, 11, 3.5);   // ᑕ
@@ -863,7 +863,7 @@ function reach() {
   const st = document.createElement('style');
   st.textContent = `#vent-warning,#h2-alarm{position:absolute;left:50%;transform:translateX(-50%);z-index:20;padding:10px 18px;border-radius:10px;font:700 15px/1.3 system-ui;box-shadow:0 6px 24px #0008;pointer-events:none;transition:opacity .3s;max-width:90%;text-align:center;background:#1d2224ee}
 #vent-warning{top:18px;border:1.5px solid #e74c3c;color:#ff5a4d;opacity:0}#vent-warning.info{border-color:#22b45a;color:#bff5cf}
-#h2-alarm{bottom:14px;border:1.5px solid #ffb020;color:#ffd27a;display:none!important}   /* client: H₂ warning banner removed */#h2-alarm.red{border-color:#ff4a3d;color:#ff8c84}`;
+#h2-alarm{bottom:14px;border:1.5px solid #ffb020;color:#ffd27a;display:none!important}   /* client: Hydrogen warning banner removed */#h2-alarm.red{border-color:#ff4a3d;color:#ff8c84}`;
   document.head.append(st);
 }
 for (const p of parts.values()) {
@@ -993,7 +993,7 @@ function allOff() {
 function showRunState() { startBtn.innerHTML = S.running ? '<span>Ⅱ</span> Pause' : '<span>▶</span> Start'; startBtn.setAttribute('aria-pressed', String(S.running)); }
 startBtn.addEventListener('click', () => { S.running = !S.running; if (!S.running) { allOff(); crack114 = crack126 = false; } else openAtStart(); showRunState(); syncControls(); });   // Pause: everything closes and stops, the chosen mode stays (client, 30 Dec 2026). Start opens what the mode begins with
 // client, 30 Dec 2026: Reset puts the circuit back to the start of the chosen mode; it does not leave the mode
-resetBtn?.addEventListener('click', () => { if (mode) { chooseMode(mode); notify('Circuit reset — Mode ' + mode + ' is back at its start.', true); return; } S.running = false; mode = 0; crack114 = crack126 = false; allOff(); Object.assign(S.pit, initial().pit); showRunState(); syncControls(); notify('Circuit reset — all valves closed, H₂ cleared.', true); });
+resetBtn?.addEventListener('click', () => { if (mode) { chooseMode(mode); notify('Circuit reset — Mode ' + mode + ' is back at its start.', true); return; } S.running = false; mode = 0; crack114 = crack126 = false; allOff(); Object.assign(S.pit, initial().pit); showRunState(); syncControls(); notify('Circuit reset — all valves closed, hydrogen cleared.', true); });
 showRunState();
 
 
@@ -1112,7 +1112,7 @@ const anchored = [];                                    // HTML pinned to plan p
 function pin(el, x, y) { labelsRoot.append(el); const a = { el, x, y }; anchored.push(a); return a; }
 // client: name every main part on the drawing (white name tags, as on circuits 1 and 3)
 { const st = document.createElement('style'); st.textContent = `.nametag{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font:700 clamp(8px,calc(var(--k,1)*17px),calc(24px*var(--ui,1)))/1.15 Arial,sans-serif;color:#123a52;background:#ffffffee;border:1px solid #cfdde7;border-left:.28em solid #1f7fbf;border-radius:.55em;padding:.25em .6em .3em;box-shadow:0 .25em .7em #12405e22;z-index:3}`; document.head.append(st);
-  for (const [t, x, y, c] of [['Blower 1', 1300, 505], ['Blower 2', 1300, 750], ['Galley blower', 650, 955], ['H₂ burner 1', 660, 372], ['H₂ burner 2', 670, 518], ['Cooler', 898, 438], ['Filter', 318, 760],
+  for (const [t, x, y, c] of [['Blower 1', 1300, 505], ['Blower 2', 1300, 750], ['Galley blower', 650, 955], ['Hydrogen burner 1', 660, 372], ['Hydrogen burner 2', 670, 518], ['Cooler', 898, 438], ['Filter', 318, 760],
     ['Supply blower', 272, 192, 'ext m3-only'], ['Exhaust blower', -110, TOP + 78, 'ext'], ['Standard blower 127', -90, SUC + 84, 'ext']]) {
     const e = document.createElement('div'); e.className = 'nametag' + (c ? ' ' + c : ' main'); e.textContent = t; pin(e, x, y); } }
 
@@ -1221,14 +1221,14 @@ let pitReading = 0, shownPressure = '';
   // two taps on the same gauge within 0.6 s (the browser's own double click is too strict for fingers)
   const twice = (el, open) => { let last = -1e9; el.style.pointerEvents = 'auto'; el.style.cursor = 'zoom-in'; el.title = 'Double-tap for the 3D view';
     el.addEventListener('click', e => { if (e.timeStamp - last < 600) { last = -1e9; open(); } else last = e.timeStamp; }); };
-  for (const [x, name, key] of [[632, 'H₂ burner 1', 'Ta'], [694, 'H₂ burner 2', 'Tb']]) {
+  for (const [x, name, key] of [[632, 'Hydrogen burner 1', 'Ta'], [694, 'Hydrogen burner 2', 'Tb']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gauge-tap'; b.setAttribute('aria-label', name + ' temperature gauge: double-tap for the 3D view');
     pin(b, x, 690); twice(b, burner(name, key)); }
   twice(pitMeter, pit);
   // client, 2 Jan 2027: an (i) beside every gauge opens its 3D view with one tap
   const info = (label, open) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vinfo'; b.setAttribute('aria-label', label + ' details'); b.innerHTML = '<span>i</span>';
     b.addEventListener('click', e => { e.stopPropagation(); open(); }); return b; };
-  pin(info('g1', burner('H₂ burner 1', 'Ta')), 596, 690); pin(info('g2', burner('H₂ burner 2', 'Tb')), 730, 690);
+  pin(info('g1', burner('Hydrogen burner 1', 'Ta')), 596, 690); pin(info('g2', burner('Hydrogen burner 2', 'Tb')), 730, 690);
   { const b = info('vac', pit); b.style.cssText = 'left:100%;top:0;pointer-events:auto'; pitMeter.append(b); }
 }
 // how much of the mode's circuit is on, 0..1. Modes 3 and 4 can also be run with their other blowers.
@@ -1372,7 +1372,7 @@ function burnerLook(p, dt) {
     const bg = g.createRadialGradient(x - 4, y - 4, 2, x, y, 15); bg.addColorStop(0, '#eef2f4'); bg.addColorStop(1, '#5d676d'); g.fillStyle = bg;
     g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.lineTo(x + 14 * Math.cos(a), y + 14 * Math.sin(a)); } g.closePath(); g.fill(); g.strokeStyle = '#3e474c'; g.lineWidth = 2; g.stroke();
   }
-  g.fillStyle = '#2f383d'; g.font = 'bold 26px Arial'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(p.label, 66, 36);
+  g.fillStyle = '#2f383d'; g.font = 'bold 26px Arial'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(p.label, 66, 36, W - 132);
   // inspection window
   const wx = 62, wy = 60, ww = W - 124, wh = 250; g.save(); R(wx, wy, ww, wh, 18); g.clip();
   const bed = g.createLinearGradient(0, wy, 0, wy + wh); bed.addColorStop(0, fx.bed[0]); bed.addColorStop(1, fx.bed[1]); g.fillStyle = bed; g.fillRect(wx, wy, ww, wh);
@@ -1407,8 +1407,8 @@ function infoCard(title, text, rows) {
 }
 const tempWord = t => t < 40 ? 'Blue · below 40 °C' : t <= 70 ? 'Orange · 40–70 °C' : 'Red · above 70 °C';
 const MORE_INFO = [
-  ['h1', 752, 380, () => infoCard('H₂ burner 1', '', () => [])],
-  ['h2', 582, 545, () => infoCard('H₂ burner 2', '', () => [])],
+  ['h1', 752, 380, () => infoCard('Hydrogen burner 1', '', () => [])],
+  ['h2', 582, 545, () => infoCard('Hydrogen burner 2', '', () => [])],
   ['clr', 960, 470, () => infoCard('Cooler', '', () => [])],
   ['flt', 440, 720, () => infoCard('Filter', '', () => [])]
 ].map(([id, x, y, open]) => { const b = document.createElement('button'); b.className = 'vinfo'; b.setAttribute('aria-label', id + ' details'); b.innerHTML = '<span>i</span>'; b.addEventListener('click', open); labelsRoot.append(b); return { id, x, y, button: b }; });
@@ -1771,9 +1771,9 @@ function frame(now) {
   const gas = S.running ? .7 : 0;                                   // cells gassing: plenty of bubbles in the electrolyte
   for (const { b, sc } of batteries) b.update(dt, gas, px * sc);
 
-  // H₂ alarm (the only on-screen message besides warnings)
+  // Hydrogen alarm (the only on-screen message besides warnings)
   const h2 = S.pit.h2;
-  if (S.running && h2 >= ALARM) { alarmEl.style.display = 'block'; alarmEl.className = h2 >= DANGER ? 'red' : ''; alarmEl.textContent = h2 >= DANGER ? '⚠ H₂ DANGER ' + h2.toFixed(1) + ' % — explosive limit reached, ventilate now' : '⚠ H₂ HIGH ' + h2.toFixed(1) + ' % — start the battery pit ventilation'; }
+  if (S.running && h2 >= ALARM) { alarmEl.style.display = 'block'; alarmEl.className = h2 >= DANGER ? 'red' : ''; alarmEl.textContent = h2 >= DANGER ? '⚠ HYDROGEN DANGER ' + h2.toFixed(1) + ' % — explosive limit reached, ventilate now' : '⚠ HYDROGEN HIGH ' + h2.toFixed(1) + ' % — start the battery pit ventilation'; }
   else alarmEl.style.display = 'none';
 
   { const pr = progress(); backdrop.update(dt, S.running, !!mode && pr.i >= pr.st.length && !wrongProcess(), (S.running && S.pit.h2 >= ALARM) || (WARNINGS && !!wrongProcess())); }
@@ -1813,8 +1813,8 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
     v109: 'Valve 109 lines up Blower 1. Only the valve of the blower that runs is opened.', v110: 'Valve 110 lines up Blower 2. Only the valve of the blower that runs is opened.',
     b1: 'The blower draws the hydrogen-laden air out of the battery pit. Run only one blower.', b2: 'The blower draws the hydrogen-laden air out of the battery pit. Run only one blower.',
     v114: 'Valve 114 lets the air from the blower line out into the compartment.', v117: 'Valve 117 returns the air to the battery pit, so it goes round again in a closed cycle.', crack: 'The second tap leaves 114 only slightly open. A small part of the air goes into the compartment and the rest returns to the pit through 117.',
-    burners: 'The H2 burners burn the hydrogen off the pit air. They fire once the interlocking switch is also on.', interlock: 'With the interlocking on, the burners fire only while a blower is drawing air through them.',
-    v122: 'Valve 122 leads the pit air to the filter, which cleans it before the H2 burners burn off the hydrogen.',
+    burners: 'The hydrogen burners burn the hydrogen off the pit air. They fire once the interlocking switch is also on.', interlock: 'With the interlocking on, the burners fire only while a blower is drawing air through them.',
+    v122: 'Valve 122 leads the pit air to the filter, which cleans it before the hydrogen burners burn off the hydrogen.',
     vin: 'Valve 118 lets fresh air in from outside.', v134: 'In an urgent dive, valve 134 and the galley blower take the battery air away quickly.', bg: 'The galley blower also pulls air from the battery pit and sends it into the compartment.',
     std: 'The Standard Blower draws the air out of the battery pit and sends it overboard.', aiu: 'The Supply Blower draws in fresh air and sends it through the cooler and the Klinket into the third compartment.', v128: 'Valve 128 leads the pit air to the Standard Blower.', v125: 'Valve 125 lets the air from the Standard Blower go overboard.',
     v123: 'Valve 123 lets the pit air out into the exhaust line.', v58: 'The Klinket 58 lets the pit air pass into the engine room line.', kl: 'The Klinket lets the fresh air from the blower pass into the compartment line.', exb: 'The Exhaust Blower draws the air out of the battery pit and sends it overboard.', vexA: 'This valve lets the pit air into the Exhaust Blower.', vexB: 'This valve lets the air from the Exhaust Blower go overboard.'
@@ -1827,8 +1827,8 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
     get intro() {                                              // Modes 3 and 4 do not use the burners
       return mode === 1 ? 'This circuit draws the air out of the battery pit to remove the hydrogen which is released by the cells. The hydrogen is then burned in the hydrogen burners.'
         : mode === 3 ? 'This mode draws the air and its hydrogen out of the battery pit with the Exhaust Blower, while the Supply Blower sends in fresh air to the compartment. Valves 118, 123 and 103 are already open.'
-        : mode === 4 ? 'This mode draws the air and its hydrogen out of the battery pit with the Standard Blower. The H2 burners are not used in this mode.'
-        : 'This circuit draws the air out of the battery pit to remove the hydrogen the cells give off, and burns the hydrogen in the H2 burners.';
+        : mode === 4 ? 'This mode draws the air and its hydrogen out of the battery pit with the Standard Blower. The hydrogen burners are not used in this mode.'
+        : 'This circuit draws the air out of the battery pit to remove the hydrogen the cells give off, and burns the hydrogen in the hydrogen burners.';
     },
     current() {
       if (!mode) return { text: 'Choose a ventilation mode, 1 to 5, from the list on the screen.', ids: [], done: false, why: 'Each mode is a different way of ventilating the battery pit, depending on the boat\'s situation.' };

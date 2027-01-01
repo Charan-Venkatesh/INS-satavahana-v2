@@ -962,7 +962,9 @@ const pumpView = (id, title) => openBlowerDetail({
 const pitView = name => openPitDetail({ title: name === 'III' ? 'III battery pit' : 'F/E battery pit' });
 const SPOTS = [
   ['pit3', 748, 1205, () => pitView('III')], ['pitF', 1610, 1301, () => pitView('FE')],
-  ['p1', 1192, 805, () => pumpView('p1', 'Pump 40/15')], ['p2', 1335, 805, () => pumpView('p2', 'Pump 5/17')]
+  ['p1', 1192, 805, () => pumpView('p1', 'Pump 40/15')], ['p2', 1335, 805, () => pumpView('p2', 'Pump 5/17')],
+  ['cl1', 0, 0, () => infoCard('Distilled water cooler', 'ОПВ14-3', () => [])], ['cl2', 0, 0, () => infoCard('Distilled water cooler', 'ОПВ14-3', () => [])],
+  ['ix', 1002, 1305, () => infoCard('Ion-exchange filter', 'СФИ1-1', () => [])]   // client, 2 Jan 2027: the filter's model code, in Russian letters
 ].map(([id, x, y, open]) => { const b = document.createElement('button'); b.className = 'vinfo'; b.setAttribute('aria-label', id + ' details'); b.innerHTML = '<span>i</span>'; b.addEventListener('click', open); labelsRoot.append(b); return { id, x, y, button: b }; });
 const startBtn = document.querySelector('#start'), resetBtn = document.querySelector('#reset');
 function allOff() {
@@ -1089,7 +1091,7 @@ const coolerCard = (n, a, b, key) => () => infoCard('Cooler ' + n, 'Sea-water co
   ['Inlet valve ' + a.slice(1), OC(a)], ['Outlet valve ' + b.slice(1), OC(b)], ['Cross-connection 46', OC('v46')], ['Water', flowing(key)]]);   // client 10 Dec: no temperatures on Circuit 3
 const breakerCard = (where, inV, outV, key, coil, pit) => () => infoCard(where + ' battery breaker', 'Water-cooled battery breaker: cooling water passes up two columns and through the exchanger between them (flexible hoses either side), then on to cool the ' + where + ' battery pit.', () => [
   ['Inlet valve', OC(inV)], ['Outlet valve', OC(outV)], ['Breaker water', flowing(key)], ['Battery pit water', coil.flow ? 'Flowing' : 'No flow']]);
-// client: no i on the coolers, battery breakers or ion-exchange filter — only the pumps keep one
+// client: no i on the battery breakers
 // the live P / CM / L readings open their instrument's card
 const cardP = () => infoCard('P · pressure sensor', 'Pump discharge pressure, measured on the riser above the pumps. It falls when drains are open or the pump slows.', () => [['Pressure now', INST.P.toFixed(2) + ' kg/cm²'], ['Pump running', S.on.p1 ? '40/15' : S.on.p2 ? '5/17' : 'none'], ['Drains open', ['v89', 'v51', 'v116'].filter(k => S.open[k]).map(k => k.slice(1)).join(', ') || 'none'], ['Low-pressure alarm', 'below 2.2 kg/cm²']]);
 const cardCM = () => infoCard('CM · salinometer', 'Measures the salt content of the battery cooling water. It creeps up while the water circulates; passing water through the ion-exchange filter brings it down.', () => [['Salinity now', INST.sal.toFixed(1) + ' ppm'], ['Water through filter', flowing('ix')], ['Normal', 'below 10 ppm'], ['Alarm', 'above 15 ppm']]);
@@ -1098,7 +1100,7 @@ INST_EL.P.e.addEventListener('click', cardP); INST_EL.CM.e.addEventListener('cli
 for (const d of DTEXT) { const t = d.e.textContent; if (t === 'P') d.e.addEventListener('click', cardP); else if (t === 'CM') d.e.addEventListener('click', cardCM); else if (t === 'Expansion tank') d.e.addEventListener('click', cardL); }
 // i buttons ride inside the name they belong to, so they never sit on top of it
 { const byText = (t, n = 0) => DTEXT.filter(d => d.e.textContent === t)[n].e, pumpTag = id => numEls.find(n => n.p.id === id).e;
-  const HOST = { p1: pumpTag('p1'), p2: pumpTag('p2'), pit3: byText('Battery pit'), pitF: byText('Battery pit', 1) };
+  const HOST = { p1: pumpTag('p1'), p2: pumpTag('p2'), pit3: byText('Battery pit'), pitF: byText('Battery pit', 1), ix: byText('Ion-Exchange filter'), cl1: byText('Cooler'), cl2: byText('Cooler', 1) };
   for (const sp of SPOTS) if (HOST[sp.id]) { HOST[sp.id].append(sp.button); sp.inLabel = true; } }
 // double-click a PG (its dial or its chip): the gauge in 3D, reading the live pressure at that tapping
 const gaugeView = g => openBlowerDetail({ kind: 'gauge', title: g.id + ' · Pressure gauge' + (g.pipeKey === 'ix' ? ' · ion-exchange filter' : /^v8[34]$/.test(g.pipeKey) ? ' · pump discharge' : ''), pressure: () => g.p });

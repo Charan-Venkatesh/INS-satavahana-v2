@@ -132,6 +132,8 @@ for(const [side,x] of [['port',350],['stbd',1420]]){
  // The whole hand reducer is one tap area: X body, brass bonnet and T-handle (from 48 inboard to 158 outboard).
  {const hb=hotspots[hotspots.length-1];hb.x=x+out*55;hb.size=210;hb.h=96}
  pipe([[x,699],[x,758]],side);g=part(side+'-filter','filter',side,x,820,'Filter · '+B,80);const diamond=box(g,88,88,27,mat.edge);diamond.rotation.y=Math.PI/4;const face=box(g,80,80,29,mat.white,0,2);face.rotation.y=Math.PI/4;label('Filter',x+inner*100,820,P?'left':'right');
+ // client, 2 Jan 2027: component names from the handwritten list
+ {const b=document.createElement('button');b.className='battery-info filter-info';b.textContent='i';b.setAttribute('aria-label','Air filter details · '+B);b.onclick=()=>nameCard('Air filter');labelsRoot.append(b);labelNodes.push({el:b,x:x+inner*100,z:752})}
  pipe([[x,883],[x,1080]],side);pipe([[x,950],[pgX,950],[pgX,842]],side,'gauge',10);g=part(side+'-pg','pg',side,pgX,790,'Pressure gauge · '+B,80);gauge(g,side);pgLabels[side]=label('PG',pgX+out*62,878,P?'right':'left','0.000').querySelector('small');   // client: PG label outside the gauge, off the pipe
  pipe([[x,1080],[x+inner*345,1080]],side,'cells');pipe([[x,1080],[x,1190]],side,'safety');
  g=part(side+'-safety','safety',side,x,1240,'Safety valve · '+B,115);g.userData.pendingSafety=true;cyl(g,50,22,mat.yellow,0,8);label('Safety Valve',x,1532,'center','0.2 kg/cm²');   // under the pit box: the pit air the valve takes in comes up from below and stays clear
@@ -199,6 +201,8 @@ function wheelUpdate(dt){lampUpdate(dt);
 for(const side in teeHandles){const t=teeHandles[side],d=handAngle(side)-t.rotation.y,s=TEE_SPEED*dt;t.rotation.y+=Math.abs(d)<=s?d:Math.sign(d)*s}for(const side of ['port','stbd']){const w=bodyGroups[side+'-shutoff']?.userData.shutoffWheel;if(!w||w.userData.target==null)continue;
  const d=w.userData.target-w.rotation.y,step=WHEEL_SPEED*dt;w.rotation.y+=Math.abs(d)<=step?d:Math.sign(d)*step}}
 // Battery detail starts at this branch's PG reading, or the hand reducer setting when no air is flowing.
+// a small card with just the component's name
+function nameCard(name){const d=document.createElement('dialog');d.className='name-card';d.style.cssText='border:0;border-radius:16px;padding:20px 22px;width:min(420px,92vw);font:700 20px Arial,sans-serif;color:#173f57;box-shadow:0 20px 60px #0008';d.innerHTML='<div></div><button type="button" style="margin-top:16px;width:100%;height:46px;border:0;border-radius:10px;background:#1d4f6e;color:#fff;font:700 15px Arial">Close</button>';d.firstChild.textContent=name;d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 const openBattery=side=>openBatteryDetail({side,pressure:pgValue(side)||(branches[side].hand?branches[side].value:AUTO_SET)});
 const venting=side=>flowing&&passes(side)&&pgValue(side)>SAFETY_SET,pitVenting=()=>pitPressure>SAFETY_SET;
 function switchBranch(side,open){
@@ -1081,7 +1085,7 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming 
     async prepare(){document.querySelector('#reset').click();return'I have reset the circuit: it is switched off and both hand reducers are at zero.'},
     idOf:el=>el.id==='start'||el.id==='air'?'start':el.dataset?.part||null,
     label:id=>id==='start'?'Start':id==='pit'?'Pit pressure':id==='cells-info'?'Battery details':parts.get(id)?.title||id,
-    find:id=>id==='pit'?document.querySelector('.pit-meter'):id==='cells-info'?document.querySelector('.battery-info'):null,
+    find:id=>id==='pit'?document.querySelector('.pit-meter'):id==='cells-info'?document.querySelector('.battery-info:not(.filter-info)'):null,
     // client: explain the battery pit itself after the demonstration
     explain:[
       {chip:'The battery pit',show:'port-battery',text:'This is the battery pit. It holds the battery cells, PORT on one side and STBD on the other.',why:'Each cell is filled with electrolyte, a mix of sulphuric acid and water, which stores the electrical charge.'},
