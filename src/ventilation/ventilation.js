@@ -948,7 +948,7 @@ function tap(id) {
     if (!S.on[p.key] && !mode) { const m = missingFor(p.key); if (m.length) { warn('⚠ ' + p.title + ' cannot start — open ' + m.join(', ') + ' first.'); return; } }
     S.on[p.key] = !S.on[p.key]; if (id === 'b1' || id === 'b2') lockHide();
     if (mode === 4) syncControls();
-    if (id === 'b1' || id === 'b2' || (mode === 3 && fanIds().includes(id))) { if (S.on[id]) blowerEnabled = true; syncControls(); }
+    if (id === 'b1' || id === 'b2' || ((mode === 3 || mode === 5) && fanIds().includes(id))) { if (S.on[id]) blowerEnabled = true; syncControls(); }
     if (S.on[id] && mode === 3 && (id === 'aiu' || id === 'exb')) {                    // say what still stops the air
       const m = id === 'aiu' ? (S.open.kl ? [] : ['the KLINKET at the top']) : [['v123', '123'], ['v58', 'the Exhaust Klinket 58'], ['vexA', 'the exhaust blower inlet valve'], ['vexB', 'the exhaust blower outlet valve']].filter(v => !S.open[v[0]]).map(v => v[1]);
       if (m.length) { warn('⚠ ' + (id === 'aiu' ? 'Supply blower' : 'Exhaust blower') + ' is running — open ' + m.join(', ') + ' to let the air through.'); return; }
@@ -1154,7 +1154,7 @@ function blowerOptions(id, label) {
   </div>`;
 }
 // Client, 25 Dec 2026: Mode 3's supply blower is the Air Induction Unit blower; Mode 4 has one switch, for the Standard blower (26 Dec 2026); every other mode keeps Blower 1 / Blower 2.
-const fanSet = () => mode === 3 ? [['std', 'Blower 127'], ['aiu', 'Supply blower'], ['exb', 'Exhaust blower']] : [['b1', 'Blower 1'], ['b2', 'Blower 2']];
+const fanSet = () => mode === 3 ? [['std', 'Blower 127'], ['aiu', 'Supply blower'], ['exb', 'Exhaust blower']] : mode === 5 ? [['b1', 'Blower 1'], ['b2', 'Blower 2'], ['bg', 'Galley blower']] : [['b1', 'Blower 1'], ['b2', 'Blower 2']];   // client, 2 Jan 2027: Mode 5 has a galley blower switch
 const fanIds = () => fanSet().map(f => f[0]);
 let fanShown = '';
 function showFanOptions() {
@@ -1332,7 +1332,7 @@ blowerSwitch.onclick = () => {
   }
   blowerEnabled = !blowerEnabled;
   if (!blowerEnabled) {
-    for (const id of ['b1', 'b2', 'std', 'exb', 'aiu']) if (S.on[id]) { tapAt[id] = -Infinity; tap(id); }
+    for (const id of ['b1', 'b2', 'std', 'exb', 'aiu', 'bg']) if (S.on[id]) { tapAt[id] = -Infinity; tap(id); }
   }
   syncControls();
 };
@@ -1791,11 +1791,11 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
 {
   // Client, 6 Dec 2026: the mode buttons carry the full mode names.
   const M = {
-    1: { name: 'Ventilation of battery (closed cycle).', kind: '(Mode-1)' },
-    2: { name: 'Ventilation of battery into compartment.', kind: '(Mode-2)' },
-    3: { name: 'Ventilation of battery by supply and exhaust blower.', kind: '(Mode-3)' },
-    4: { name: 'Ventilation of battery by standard blower.', kind: '(Mode-4)' },
-    5: { name: 'Ventilation of battery during urgent dive (Mixed Regime).', kind: '(Mode-5)', urgent: true }
+    1: { name: 'Ventilation of battery closed cycle.', kind: 'Mode-1' },
+    2: { name: 'Ventilation of battery into compartment.', kind: 'Mode-2' },
+    3: { name: 'Ventilation of battery by supply and exhaust blower.', kind: 'Mode-3' },
+    4: { name: 'Ventilation of battery by standard blower.', kind: 'Mode-4' },
+    5: { name: 'Ventilation of battery during urgent dive Mixed Regime.', kind: 'Mode-5', urgent: true }
   };
   let picker = null;
   const openPicker = () => { picker = modePicker({ modes: M,   // client 6 Dec: the circuit name only in the header
