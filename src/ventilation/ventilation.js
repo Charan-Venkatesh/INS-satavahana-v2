@@ -1238,10 +1238,18 @@ function circuitDone() {
   if (mode === 4) return Math.max(any, steps, part([o.vin, o.v123, o.v58, o.v128, o.v125, on.std]));
   return Math.max(any, steps);
 }
+// client, 1 Jan 2027: Modes 1, 2 and 5 show fixed vacuum values (mm). 0 until Blower 1 or 2 runs; then 114 closed 15, cracked 20,
+// open 24. Mode 2 with 118 open: 15. Mode 5 with 134 open and the galley blower running: 25, 28, 30.
+function fixedVacuum() {
+  if (!(S.on.b1 || S.on.b2)) return 0;
+  if (mode === 2 && S.open.vin) return 15;
+  const galley = mode === 5 && S.open.v134 && S.on.bg, at = !S.open.v114 ? 0 : crack114 ? 1 : 2;
+  return (galley ? [25, 28, 30] : [15, 20, 24])[at];
+}
 function updatePitMeter(dt) {
   // Client, 26 Dec 2026: the final value shows only when the entire circuit is on, and it is the average of the mode's range:
-  // Modes 1, 2, 5: 0-100 mm -> 50, Mode 3: 35-50 -> 42, Mode 4: 5-10 -> 7.5. With steps still to do it stands part way.
-  const target = S.running ? (mode === 3 ? 42 : mode === 4 ? 7.5 : 50) * .003 * circuitDone() : 0;
+  // Mode 3: 35-50 -> 42, Mode 4: 5-10 -> 7.5; with steps still to do it stands part way. Modes 1, 2, 5: fixedVacuum().
+  const target = S.running ? (mode === 1 || mode === 2 || mode === 5 ? fixedVacuum() : (mode === 3 ? 42 : mode === 4 ? 7.5 : 50) * circuitDone()) * .003 : 0;
   const tau = target > pitReading ? SPIN_UP_S : COAST_S;
   pitReading += (target - pitReading) * (1 - Math.exp(-dt / tau));
   const mm = Math.min(100, pitReading / .3 * 100), value = mode === 4 ? (Math.round(mm * 10) / 10).toFixed(1) : mm.toFixed(0);   // client: vacuum, 0-100 mm
