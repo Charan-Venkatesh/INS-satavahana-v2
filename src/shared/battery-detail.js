@@ -118,9 +118,8 @@ const DRAWING_DIR = (() => { const th = 3.927, ph = 1.02; return new THREE.Vecto
 // Transparent case, electrolyte, 12 plates, photo lid with nipple, rising bubbles and white vent vapour, in
 // battery units (W 1 × L 1.9 × H 2.8, base at y 0). `facing(up, back)` returns the rotation that shows it
 // at the drawing's angle to a camera looking along -back with screen-up `up` (the main circuit's top view).
-// client, 30 Dec 2026 ("make those J pipes like circuit 1"): the pit camera looks from th 1.12 and Circuit 1's cell view from
-// th 3.927, so the pit's J is turned by the difference to be seen at the same angle
-const PIT_J = { x: Math.sin(3.927 - 1.12), z: Math.cos(3.927 - 1.12) };
+// client, 2 Jan 2027: in the battery pit the arms run across the face, so the shape reads when the pit is seen from the front
+const PIT_J = { x: 1, z: 0 };
 function inletDownpipe(lid, width, height, through = false, low = false) {
   // Client, 6 Dec 2026: the blue inlet pipe inside the cell goes straight down from the lid and bends back up at the bottom.
   // Client, 26 Dec 2026: an anchor. The pipe goes straight down and two round arms sweep up from its foot, one to the
@@ -142,7 +141,7 @@ function inletDownpipe(lid, width, height, through = false, low = false) {
   // client, 2 Jan 2027 (sketch): a short arm to the left and a long one to the right, flat along the foot, each turned up at the end
   const bend = 0.1, rise = bend * width / height, k = 0.5523, mouth = foot - rise - 0.05;
   for (const d of [1, -1]) {
-    const tip = d > 0 ? 0.9 : low ? 0.3 : 0.36, from = d * (tip - bend);
+    const tip = low ? (d > 0 ? 0.38 : 0.2) : d > 0 ? 0.9 : 0.36, from = d * (tip - bend);
     add([
       new THREE.LineCurve3(V(0, foot), V(from, foot)),
       new THREE.CubicBezierCurve3(V(from, foot), V(from + d * bend * k, foot), V(d * tip, foot - rise * (1 - k)), V(d * tip, foot - rise)),
@@ -182,7 +181,7 @@ function anchorBubbles(lid, group, H, surface) {
   const ph = Array.from({ length: n }, (_, i) => ((i % per) + 0.7 * rnd(i)) / per), d = new THREE.Object3D();
   return dt => {
     for (let i = 0; i < n; i++) {
-      const side = i < per ? -1 : 1, X = side < 0 ? 0.3 : 0.9, a = rnd(i + 50), b = rnd(i + 90); ph[i] += dt * 0.4 * (0.85 + 0.3 * a); if (ph[i] >= 1) ph[i] -= 1;
+      const side = i < per ? -1 : 1, X = side < 0 ? 0.2 : 0.38, a = rnd(i + 50), b = rnd(i + 90); ph[i] += dt * 0.4 * (0.85 + 0.3 * a); if (ph[i] >= 1) ph[i] -= 1;
       const t = ph[i], open = Math.min(1, t * 5), end = Math.min(1, (1 - t) * 14);   // leaves the mouth small, then opens out; shrinks away at the surface
       d.position.set(side * X * PIT_J.x + open * (0.05 * (a - 0.5) + 0.018 * Math.sin(t * 15 + i * 2.1)), y0 + t * (surface - y0), z0 + side * X * PIT_J.z + open * (0.1 * (b - 0.5) + 0.018 * Math.cos(t * 13 + i * 1.3)));
       d.scale.setScalar((0.017 + 0.02 * b) * (0.55 + 0.45 * open + 0.25 * t) * end); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix);

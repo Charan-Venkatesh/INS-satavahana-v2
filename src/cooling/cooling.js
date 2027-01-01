@@ -1102,9 +1102,6 @@ for (const d of DTEXT) { const t = d.e.textContent; if (t === 'P') d.e.addEventL
   for (const sp of SPOTS) if (HOST[sp.id]) { HOST[sp.id].append(sp.button); sp.inLabel = true; } }
 // double-click a PG (its dial or its chip): the gauge in 3D, reading the live pressure at that tapping
 const gaugeView = g => openBlowerDetail({ kind: 'gauge', title: g.id + ' · Pressure gauge' + (g.pipeKey === 'ix' ? ' · ion-exchange filter' : /^v8[34]$/.test(g.pipeKey) ? ' · pump discharge' : ''), pressure: () => g.p });
-// client, 2 Jan 2027: an (i) beside every gauge opens its 3D view with one tap
-{ const st = document.createElement('style'); st.textContent = '.gauge-i{position:absolute;transform:translate(-50%,-50%);z-index:6;width:26px;height:26px;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;display:grid;place-items:center}.gauge-i span{width:clamp(13px,calc(var(--g,16px)*.95),30px);aspect-ratio:1;border-radius:50%;box-sizing:border-box;border:1.5px solid #d9b349;background:#0a2550;color:#ffdb78;font:700 clamp(9px,calc(var(--g,16px)*.65),20px)/1 Georgia,serif;display:grid;place-items:center}'; document.head.append(st); }
-for (const g of gauges) { const b = document.createElement('button'); b.type = 'button'; b.className = 'gauge-i'; b.innerHTML = '<span>i</span>'; b.setAttribute('aria-label', g.id + ' details'); b.addEventListener('click', e => { e.stopPropagation(); gaugeView(g); }); labelsRoot.append(b); g.info = b; }
 for (const g of gauges) { g.chip.style.pointerEvents = 'auto'; g.chip.style.cursor = 'zoom-in'; g.chip.title = g.id + ' · Double-tap for the 3D view'; }
 // Client, 22 Dec 2026: the browser's own double-click needs both taps on the same spot, which fingers miss. Two taps on the
 // same gauge within 0.6 s open it, wherever on (or just beside) its dial or value tag each one lands.
@@ -1176,7 +1173,6 @@ function layout() {
   }
   for (const { p, e } of runEls) { const [sx, sy] = screenPoint(p.x, p.y + 92, 80); Object.assign(e.style, { left: sx + 'px', top: sy + 'px' }); }
   for (const s of SPOTS) { if (s.inLabel) continue; const [sx, sy] = screenPoint(s.x, s.y, 80); Object.assign(s.button.style, { left: sx + 'px', top: sy + 'px' }); }
-  for (const g of gauges) { const [sx, sy] = screenPoint(g.at[0], g.at[1], PIPE_Y + 6), r = g.R * pxPerUnit; Object.assign(g.info.style, { left: sx + r * .9 + 'px', top: sy + (g.up ? r * .85 : -r * .85) + 'px' }); g.info.style.setProperty('--g', r + 'px'); }
   for (const g of gauges) { const [sx, sy] = screenPoint(g.at[0], g.at[1] + (g.up ? -24 : 20), 80); Object.assign(g.chip.style, { left: sx + 'px', top: sy + 'px', transform: g.up ? 'translate(-50%,-100%)' : '', display: '' }); }   // the dial itself shows the reading (as circuit 1); no extra box over the drawing: the dial shows the reading; the value box appears once zoomed in
   for (const k in INST_EL) { const d = INST_EL[k], [sx, sy] = screenPoint(d.x, d.y, 80); Object.assign(d.e.style, { left: sx + 'px', top: sy + 'px' }); }
   for (const t of TSENS) { const [sx, sy] = screenPoint(t.x, t.y, 80); Object.assign(t.e.style, { left: sx + 'px', top: sy + 'px' }); }

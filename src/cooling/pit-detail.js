@@ -75,7 +75,7 @@ function build() {
     const n = Math.round(len * 5), air = new THREE.InstancedMesh(airG, airM, n), d = new THREE.Object3D(), line = path.getSpacedPoints(240); air.renderOrder = 7; air.frustumCulled = false; scene.add(air);
     const drops = Array.from({ length: n }, (_, i) => ({ s: (i + Math.random()) / n * len, v: .85 + Math.random() * .3, r: .004 + Math.random() ** 2 * .007, a: (Math.random() - .5) * 2.4 }));
     flows.push(dt => { drops.forEach((q, k) => {
-      q.s = (q.s + dt * SPEED * q.v) % len; const u = q.s / len * 240, m = Math.min(239, u | 0), end = Math.min(1, q.s * 12, (len - q.s) * 12);
+      q.s = ((q.s + dt * SPEED * q.v) % len + len) % len; const u = q.s / len * 240, m = Math.min(239, u | 0), end = Math.min(1, q.s * 12, (len - q.s) * 12);
       d.position.lerpVectors(line[m], line[m + 1], u - m); d.position.y += .026 * Math.cos(q.a); d.position.z += .026 * Math.sin(q.a); d.scale.setScalar(q.r * end); d.updateMatrix(); air.setMatrixAt(k, d.matrix);
     }); air.instanceMatrix.needsUpdate = true; });
     glass.renderOrder = 8; scene.add(glass);
