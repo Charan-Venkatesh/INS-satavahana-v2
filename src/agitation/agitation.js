@@ -133,6 +133,8 @@ for(const [side,x] of [['port',350],['stbd',1420]]){
  {const hb=hotspots[hotspots.length-1];hb.x=x+out*55;hb.size=210;hb.h=96}
  pipe([[x,699],[x,758]],side);g=part(side+'-filter','filter',side,x,820,'Filter · '+B,80);const diamond=box(g,88,88,27,mat.edge);diamond.rotation.y=Math.PI/4;const face=box(g,80,80,29,mat.white,0,2);face.rotation.y=Math.PI/4;label('Filter',x+inner*100,820,P?'left':'right');
  pipe([[x,883],[x,1080]],side);pipe([[x,950],[pgX,950],[pgX,842]],side,'gauge',10);g=part(side+'-pg','pg',side,pgX,790,'Pressure gauge · '+B,80);gauge(g,side);pgLabels[side]=label('PG',pgX+out*62,878,P?'right':'left','0.000').querySelector('small');   // client: PG label outside the gauge, off the pipe
+ // client, 2 Jan 2027: an (i) beside every gauge opens its 3D view with one tap
+ {const b=document.createElement('button');b.className='battery-info gauge-info';b.textContent='i';b.setAttribute('aria-label','Gauge details · '+B);b.onclick=()=>openBlowerDetail({kind:'gauge',title:'PG · Pressure gauge · '+(side==='port'?'Port':'STBD'),pressure:()=>pgValue(side)});labelsRoot.append(b);labelNodes.push({el:b,x:pgX+out*62,z:735})}
  pipe([[x,1080],[x+inner*345,1080]],side,'cells');pipe([[x,1080],[x,1190]],side,'safety');
  g=part(side+'-safety','safety',side,x,1240,'Safety valve · '+B,115);g.userData.pendingSafety=true;cyl(g,50,22,mat.yellow,0,8);label('Safety Valve',x,1532,'center','0.2 kg/cm²');   // under the pit box: the pit air the valve takes in comes up from below and stays clear
  g=part(side+'-battery','battery',side,cellX,1252,'Battery cell · '+B,310);battery(g);g.rotation.y=P?Math.PI:0;label('To the Cells',cellX,1140,'center');
@@ -1078,10 +1080,10 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});   // coming 
     softWrong:w=>/reads only/.test(w),
    // a pressure still being raised: shown in red, not counted as a mistake
     perform(id){if(id==='start'){if(!flowing)document.querySelector('#start').click()}else btn(id)?.click()},
-    async prepare(){if(flowing)document.querySelector('#air').click();for(const side of ['port','stbd'])setHand(side,0);return'I have switched the circuit off and set both hand reducers to zero.'},
+    async prepare(){document.querySelector('#reset').click();return'I have reset the circuit: it is switched off and both hand reducers are at zero.'},
     idOf:el=>el.id==='start'||el.id==='air'?'start':el.dataset?.part||null,
     label:id=>id==='start'?'Start':id==='pit'?'Pit pressure':id==='cells-info'?'Battery details':parts.get(id)?.title||id,
-    find:id=>id==='pit'?document.querySelector('.pit-meter'):id==='cells-info'?document.querySelector('.battery-info'):null,
+    find:id=>id==='pit'?document.querySelector('.pit-meter'):id==='cells-info'?document.querySelector('.battery-info:not(.gauge-info)'):null,
     // client: explain the battery pit itself after the demonstration
     explain:[
       {chip:'The battery pit',show:'port-battery',text:'This is the battery pit. It holds the battery cells, PORT on one side and STBD on the other.',why:'Each cell is filled with electrolyte, a mix of sulphuric acid and water, which stores the electrical charge.'},

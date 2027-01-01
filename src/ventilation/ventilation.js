@@ -1225,6 +1225,11 @@ let pitReading = 0, shownPressure = '';
     const b = document.createElement('button'); b.type = 'button'; b.className = 'gauge-tap'; b.setAttribute('aria-label', name + ' temperature gauge: double-tap for the 3D view');
     pin(b, x, 690); twice(b, burner(name, key)); }
   twice(pitMeter, pit);
+  // client, 2 Jan 2027: an (i) beside every gauge opens its 3D view with one tap
+  const info = (label, open) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vinfo'; b.setAttribute('aria-label', label + ' details'); b.innerHTML = '<span>i</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); open(); }); return b; };
+  pin(info('g1', burner('H₂ burner 1', 'Ta')), 596, 690); pin(info('g2', burner('H₂ burner 2', 'Tb')), 730, 690);
+  { const b = info('vac', pit); b.style.cssText = 'left:100%;top:0;pointer-events:auto'; pitMeter.append(b); }
 }
 // how much of the mode's circuit is on, 0..1. Modes 3 and 4 can also be run with their other blowers.
 // Client, 26 Dec 2026: the value moves with every valve and blower that is opened, and reaches the final value only when all is on.

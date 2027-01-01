@@ -361,11 +361,11 @@ export function initCoach(A) {
     status();
   }
   function setMode(k) {
-    if (mode === k) return; const was = mode || lastMode; lastMode = k; stopTraining(true); clearTimeout(idleT); point(null); mode = k; hush(); log.innerHTML = '';   // each mode has its own chat
+    if (mode === k) return; lastMode = k; stopTraining(true); clearTimeout(idleT); point(null); mode = k; hush(); log.innerHTML = '';   // each mode has its own chat
     box.querySelectorAll('.ch-modes button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); showSpeed();
     voiceBtn.hidden = k === 'learn';                       // client, 25 Dec 2026: Learning is text only, the voice belongs to Training
     setVoice(k === 'train' && voiceChoice.train !== false);
-    if (k === 'learn') startLearning(was === 'train'); else startTraining();
+    if (k === 'learn') startLearning(); else startTraining();   // client, 2 Jan 2027: Learning always starts from a reset circuit
   }
 
   // Client, 26 Dec 2026: choosing another ventilation mode starts a new session; the chat, voice and steps of the old one go
@@ -387,7 +387,7 @@ export function initCoach(A) {
     }, idleN ? 30000 : 22000);
   }
   async function startLearning(fresh) {
-    hush(); if (fresh !== false && A.prepare) { await A.prepare(); await wait(A.settle || 450); }   // always from the start of the procedure
+    hush(); if (fresh !== false && A.prepare) { await A.prepare(); clearTimeout(pending); await wait(A.settle || 450); }   // always from the start; the reset's own click is not the trainee's
     if (mode !== 'learn') return;
     const s = stepOf(A.current().text); setQuick(); progress(s); slips = 0; idleN = 0; t0 = Date.now();
     say('intro', 'Learning mode', 'Now it is your turn. Operate the circuit yourself, and I will check every step.', 'Tap What next if you need a hint.');
