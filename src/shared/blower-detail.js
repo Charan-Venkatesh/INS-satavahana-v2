@@ -24,7 +24,10 @@ const css = `
 #blower-detail .bl-status{display:flex;justify-content:space-between;margin-top:10px;font-variant-numeric:tabular-nums}
 #blower-detail .bl-meter{height:6px;border-radius:3px;background:#dde5e9;overflow:hidden;margin-top:6px}#blower-detail .bl-meter>div{height:100%;width:0;background:linear-gradient(90deg,#4f8fc4,#9fd0f0)}
 #blower-detail .bl-check{display:flex;gap:6px;align-items:center;margin-top:10px;color:#6b7a80;cursor:pointer}
-#blower-detail.is-blower .bl-row,#blower-detail.is-blower .bl-status,#blower-detail.is-blower .bl-meter,#blower-detail.is-blower .bl-check{display:none}
+#blower-detail.is-blower .bl-panel,#blower-detail.is-blower .bl-hint,#blower-detail.is-blower .bl-head button:not(#bl-close){display:none}
+#blower-detail.is-gauge .bl-panel,#blower-detail.is-gauge .bl-hint{display:none}
+#blower-detail.is-gauge .bl-head button:not(#bl-close){display:none}
+#blower-detail.is-gauge #bl-close{width:44px;height:44px;padding:0;font-size:0;flex:0 0 auto}#blower-detail.is-gauge #bl-close::before{content:"×";font-size:26px;line-height:1}
 #blower-detail .bl-warn{margin-top:8px;color:#c0392b;font-size:13px;min-height:1em}
 #blower-detail .bl-hint{position:absolute;right:12px;bottom:12px;color:#6b7a80;font-size:12px}
 #blower-detail .bl-views{display:flex;gap:6px;align-items:center}#blower-detail .bl-views button[aria-pressed="true"]{background:#1d4f6e;border-color:#1d4f6e;color:#fff}
@@ -37,7 +40,8 @@ export function openBlowerDetail(opts) {
   if (!dlg) build();
   dlg.querySelector('h2').textContent = opts.title + ' — 3D view';
   dlg.querySelector('h3').textContent = opts.title;
-  dlg.classList.toggle('is-blower', (opts.kind || 'blower') === 'blower');   // client, 30 Dec 2026: a blower view shows Power only
+  dlg.classList.toggle('is-gauge', opts.kind === 'gauge');   // client, 1 Jan 2027: a gauge view shows the gauge only
+  dlg.classList.toggle('is-blower', (opts.kind || 'blower') === 'blower');   // client, 30 Dec 2026: a blower view shows the model and Close only
   api.source = opts; api.show(opts.kind || 'blower'); api.sync();
   dlg.showModal();
   api.resize(); api.start();
