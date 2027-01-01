@@ -152,7 +152,7 @@ function pipe(from, to, key, pts, air, { r = 13, curve = null, ghost = false } =
   if (!curve) pts = trimEnds(pts, FACE[from] || 0, FACE[to] || 0);
   const path = curve || roundedPath(pts), len = path.getLength();
   const geo = new T.TubeGeometry(path, Math.max(16, Math.round(len / 6)), r, 16, false);
-  if (curve) { const h = new T.Mesh(geo, hoseMat); h.renderOrder = 6; scene.add(h); } else if (!ghost) glassTube(geo);
+  if (curve && !ghost) { const h = new T.Mesh(geo, hoseMat); h.renderOrder = 6; scene.add(h); } else if (!ghost) glassTube(geo);
   if (!curve && !ghost && r > 4) {
     for (const [node, u, sgn] of [[from, 0, 1], [to, 1, -1]]) {
       const at = path.getPointAt(u), t = path.getTangentAt(u).multiplyScalar(sgn);   // t points from the end into the pipe
@@ -788,7 +788,7 @@ function advanceWater(dt) {
 // air line: air from the 53 connection reaches every pipe behind open valves; it moves where it can leave (into the
 // main through 47, or out of the 51 vent)
 function solveAir() {
-  const air = pipes.filter(p => p.isAir), got = new Set(S.running ? ['in53'] : []);
+  const air = pipes.filter(p => p.isAir && !p.gas), got = new Set(S.running ? ['in53'] : []);
   for (const p of air) p.reached = false;
   for (let ch = true; ch;) { ch = false; for (const p of air) if (!p.reached && got.has(p.from) && passes(p.from)) { p.reached = ch = true; got.add(p.to); } }
   const out = new Set(['BW', 'out51']);
@@ -796,6 +796,34 @@ function solveAir() {
   for (const p of air) p.flow = p.reached && out.has(p.to) && (passes(p.to) || p.to === 'out51' || p.to === 'BW');
 }
 const blowing = () => pipes.some(p => p.isAir && p.flow && p.to === 'BW');
+// client, 2 Jan 2027: while air is blown in through 53 and 47 no water runs; the air fills the water lines (purple)
+// from the supply main outward, only as far as the open valves let it (client: "when it opens only it should go")
+const gasPipes = new Map();   // an air-only overlay per pipe and direction, built the first time it is needed
+function gasPipe(p, back) {
+  const pair = gasPipes.get(p) || gasPipes.set(p, []).get(p);
+  if (pair[+back]) return pair[+back];
+  let path = p.path;
+  if (back) { path = p.path.clone(); path.getPoint = (t, out) => p.path.getPointAt(1 - t, out); path.cacheArcLengths = null; }
+  const make = p.streams.parent.visible ? pipe : hiddenPipe;
+  const g = make(back ? p.to : p.from, back ? p.from : p.to, 'gas', [], 'air', { r: p.r, curve: path, ghost: true });
+  g.isAir = g.gas = true;
+  return pair[+back] = g;
+}
+function solveGas() {
+  for (const pair of gasPipes.values()) for (const g of pair) if (g) g.reached = false;
+  if (!blowing()) return;
+  const water = pipes.filter(p => !p.isAir && !p.static && !p.follow && p.x46 !== 'fa'), done = new Set(), nodes = ['BW'];
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i]; if (!passes(n)) continue;
+    for (const p of water) {
+      if (done.has(p) || (p.from !== n && p.to !== n)) continue;
+      done.add(p);
+      const back = p.from !== n, next = back ? p.from : p.to;
+      gasPipe(p, back).reached = true;
+      if (!nodes.includes(next)) nodes.push(next);
+    }
+  }
+}
 const tankFeeding = () => !!(S.open.v76 && INST.losing && INST.lvl > 0);
 const pipeInto = to => pipes.filter(p => p.to === to);
 const flowsAt = n => pipes.some(p => (p.from === n || p.to === n) && p.vflow);
@@ -853,7 +881,7 @@ function guide() {
   if (!S.running) t = '▶ Press Start to switch the cooling circuit on.';
   else if (cmode === 5 && !o('v53') && (next = ['v53'])) t = 'Air blowing · Open 53 to let compressed air into the blowing line.';
   else if (cmode === 5 && !o('v47') && (next = ['v47'])) t = 'Open 47 to blow the air into the supply main and clear the blocked line.';
-  else if (cmode === 5) { t = '✓ Air is blowing through the supply main (purple) — shut 47 and 53 once the line is clear.'; ok = true; }
+  else if (cmode === 5) { t = '✓ Air is blowing through the lines (purple) and the water is stopped — shut 47 and 53 once the line is clear.'; ok = true; }
   // Client (requirements v2 order): start at a pump — 84 for 40/15, or 81 + 83 for 5/17 — then 41 / 49, the system
   // valves, and the coolers last.
   else if (!S.on.p1 && !S.on.p2 && (next = cmode === 2 ? ['p2'] : ['p1'])) t = cmode === 2 ? 'Step 1 · Tap pump 5/17 to start it — the water comes up to its valves 81 / 83 and stops there.' : 'Step 1 · Tap pump 40/15 to start it — the water comes up to discharge valve 84 and stops there (one pump at a time).';
@@ -942,10 +970,12 @@ function tap(id) {
     if (S.open[id]) { const b = closeBlocker(p); if (b) { warn('⚠ ' + b); return; } }
     else if (id === 'v84' && (o('v81') || o('v83'))) { warn('⚠ Only one pump at a time — pump 5/17 is lined up (81 / 83 open). Shut 81 and 83 before opening 84 for pump 40/15.'); return; }
     else if ((id === 'v81' || id === 'v83') && o('v84')) { warn('⚠ Only one pump at a time — pump 40/15 is lined up (84 open). Shut 84 before opening ' + id.slice(1) + ' for pump 5/17.'); return; }
+    else if ((id === 'v53' || id === 'v47') && (S.on.p1 || S.on.p2)) { warn('⚠ Air blowing is locked while a pump is running — stop the pump first.'); return; }
     else if (S.on.p2 && PIT_VALVES.includes(id)) { warn('⚠ Pump 5/17 cools the panels only — the battery pits need pump 40/15. Change over pumps before opening ' + (VNAME[id] || id.slice(1)) + '.'); return; }
     S.open[id] = !S.open[id]; p.wheelTarget = S.open[id] ? p.openAngle : p.closedAngle;
   } else if (p.type === 'pump') {
     if (!S.on[id]) {
+      if (o('v53') || o('v47')) { warn('⚠ ' + p.title + ' cannot start while air blowing is on — shut 47 and 53 first.'); return; }
       const sh = blockedFor(id); if (sh.length) { warn('⚠ ' + p.title + ' cannot start — shut ' + sh.join(', ') + ' first' + (id === 'p2' ? ' (5/17 cools the panels only).' : '.')); return; }
       const other = id === 'p1' ? 'p2' : 'p1'; if (S.on[other]) { warn('⚠ ' + parts.get(other).title + ' is running — one pump at a time; stop it first.'); return; }
     }
@@ -1039,10 +1069,10 @@ function instruments(dt, spd) {
   if (anyFlow) INST.sal += (ionFlow ? -.22 : .015) * dt; INST.sal = Math.min(25, Math.max(2, INST.sal));
   INST.losing = S.running && (anyFlow || (pumping && drains > 0)); INST.drains = drains;   // the circuit loses a little water while it runs (leaks, expansion), a lot through open drains
   if (S.running) INST.lvl += ((tankFeeding() ? -(.04 + (pumping ? .7 * drains : 0)) : 0) + (S.open.v77 ? 2.5 : 0)) * dt;   // the tank level falls only while it is feeding the circuit through 76 INST.lvl = Math.min(100, Math.max(0, INST.lvl));
-  const lowP = pumping && spd > .9 && INST.P < 2.2, salHi = INST.sal > 15, lvlLo = INST.lvl < 30;
+  const lowP = pumping && spd > .9 && INST.P < 2.2, salHi = INST.sal > 15, lvlLo = INST.lvl < 17.5;   // client: warn below 7 L of the 40 L tank
   instAlarm('P', lowP, 'Low pressure at P (' + INST.P.toFixed(2) + ' kg/cm²) — close the open drains (89, 51, 116).');
   instAlarm('CM', salHi, 'Salinity high (' + INST.sal.toFixed(1) + ' ppm) — open 39, 34 and 91 to pass the water through the ion-exchange filter.');
-  instAlarm('L', lvlLo, 'Expansion tank level low (' + Math.round(INST.lvl) + '%) — open 77 to top up.');
+  instAlarm('L', lvlLo, 'Expansion tank level low (' + (INST.lvl * .4).toFixed(1) + ' L) — open 77 to top up.');
   const set = (el, v, cls) => { const b = el.e.querySelector('b'); if (b.textContent !== v) b.textContent = v; el.e.classList.toggle('warn', cls === 'warn'); el.e.classList.toggle('alarm', cls === 'alarm'); const d = Z.z >= 1.6 || cls === 'alarm' ? '' : 'none'; if (el.e.style.display !== d) el.e.style.display = d; };
   set(INST_EL.P, INST.P.toFixed(2), lowP ? 'alarm' : '');
   set(INST_EL.CM, INST.sal.toFixed(1), salHi ? 'alarm' : INST.sal > 10 ? 'warn' : '');
@@ -1095,7 +1125,7 @@ const breakerCard = (where, inV, outV, key, coil, pit) => () => infoCard(where +
 // the live P / CM / L readings open their instrument's card
 const cardP = () => infoCard('P · pressure sensor', 'Pump discharge pressure, measured on the riser above the pumps. It falls when drains are open or the pump slows.', () => [['Pressure now', INST.P.toFixed(2) + ' kg/cm²'], ['Pump running', S.on.p1 ? '40/15' : S.on.p2 ? '5/17' : 'none'], ['Drains open', ['v89', 'v51', 'v116'].filter(k => S.open[k]).map(k => k.slice(1)).join(', ') || 'none'], ['Low-pressure alarm', 'below 2.2 kg/cm²']]);
 const cardCM = () => infoCard('CM · salinometer', 'Measures the salt content of the battery cooling water. It creeps up while the water circulates; passing water through the ion-exchange filter brings it down.', () => [['Salinity now', INST.sal.toFixed(1) + ' ppm'], ['Water through filter', flowing('ix')], ['Normal', 'below 10 ppm'], ['Alarm', 'above 15 ppm']]);
-const cardL = () => infoCard('Expansion tank · 40 L', 'The base circuit holds 650 L of distilled water, used again and again in a closed loop. The 40 L expansion tank makes up water lost through small pipeline leaks or temperature changes: with valve 76 open it feeds the pump suction side whenever the circuit loses water. Top the tank up through valve 77.', () => [['Level now', Math.round(INST.lvl) + ' %  (' + (INST.lvl * .4).toFixed(0) + ' L)'], ['Feed to pump side 76', OC('v76') + (tankFeeding() ? ' · feeding' : '')], ['Top-up 77', OC('v77')], ['Low-level alarm', 'below 30 %']]);
+const cardL = () => infoCard('Expansion tank · 40 L', 'The base circuit holds 650 L of distilled water, used again and again in a closed loop. The 40 L expansion tank makes up water lost through small pipeline leaks or temperature changes: with valve 76 open it feeds the pump suction side whenever the circuit loses water. Top the tank up through valve 77.', () => [['Level now', Math.round(INST.lvl) + ' %  (' + (INST.lvl * .4).toFixed(0) + ' L)'], ['Feed to pump side 76', OC('v76') + (tankFeeding() ? ' · feeding' : '')], ['Top-up 77', OC('v77')], ['Low-level alarm', 'below 7 L']]);
 INST_EL.P.e.addEventListener('click', cardP); INST_EL.CM.e.addEventListener('click', cardCM); INST_EL.L.e.addEventListener('click', cardL);
 for (const d of DTEXT) { const t = d.e.textContent; if (t === 'P') d.e.addEventListener('click', cardP); else if (t === 'CM') d.e.addEventListener('click', cardCM); else if (t === 'Expansion tank') d.e.addEventListener('click', cardL); }
 // i buttons ride inside the name they belong to, so they never sit on top of it
@@ -1210,11 +1240,12 @@ function frame(now) {
   }
   solve();
   solveAir();
+  solveGas();
   advanceWater(travelTime);
   guide();
   for (const { p, e } of runEls) { const on = S.on[p.id], t = !S.running ? '' : on ? (p.speed > .95 ? 'RUNNING · 1450 rpm' : 'STARTING…') : p.speed > .02 ? 'STOPPING…' : 'STOPPED'; if (e.textContent !== t) e.textContent = t; e.classList.toggle('on', on); e.style.display = t ? '' : 'none'; }
   const px = pxPerUnit * renderer.getPixelRatio();
-  for (const p of pipes) pipeUpdate(p, travelTime, p.flow && p.ready ? 500 * Math.max(.3, Math.max(parts.get('p1').speed, parts.get('p2').speed)) : 0, AIR[p.air], px, now);
+  for (const p of pipes) pipeUpdate(p, travelTime, (p.gas ? p.ready : p.flow && p.ready) ? 500 * Math.max(.3, Math.max(parts.get('p1').speed, parts.get('p2').speed)) : 0, AIR[p.air], px, now);
   for (const p of parts.values()) {
     if (p.wheel) p.wheel.rotation.y += (p.wheelTarget - p.wheel.rotation.y) * Math.min(1, dt * 6);
     const target = !S.running ? (p.lamp.idle || LAMP_IDLE) : isOn(p) ? (p.lamp.on || LAMP_ON) : LAMP_OFF;
@@ -1223,7 +1254,7 @@ function frame(now) {
   for (const k in DIAMONDS) tint(DIAMONDS[k], pipes.some(p => p.to === DIAMOND_PIPE[k] && p.vflow));
   const spd = Math.max(parts.get('p1').speed, parts.get('p2').speed);
   for (const g of gauges) {
-    const near = pipes.filter(p => p.from === g.pipeKey || p.to === g.pipeKey), want = near.some(p => p.vflow || p.fill === 1) ? g.nom * spd : 0;
+    const near = pipes.filter(p => !p.gas && (p.from === g.pipeKey || p.to === g.pipeKey)), want = near.some(p => p.vflow || p.fill === 1) ? g.nom * spd : 0;
     g.p += (want - g.p) * Math.min(1, dt * 2.5); if (g.p < .005) g.p = 0;
     g.set(g.p); const t = g.p.toFixed(2); const vb = g.chip.querySelector('b'); if (vb.textContent !== t) vb.textContent = t; g.chip.classList.toggle('live', g.p > .05);
   }

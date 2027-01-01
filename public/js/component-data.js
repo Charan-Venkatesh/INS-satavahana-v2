@@ -13,7 +13,7 @@
     'Pump 5/17': pump('5/17 DW pump', 'НЦ-5/17', '5 m³/h', '0.8 kW'),
     'Battery cell': BATTERY, 'III battery pit': BATTERY, 'F/E battery pit': BATTERY,
     'CM · salinometer': [['Sensor type', 'ДСВ-21'], ['Normal range', '0.5 to 3 mg/L'], ['Max salinity permitted', '3.7 mg/L']],
-    'Expansion tank · 40 L': [['Capacity', '40 L'], ['Warning indication at', '7 L']],
+    'Expansion tank · 40 L': [['Capacity', '40 L']],
     'Battery breaker': [['Type', 'АБ-11'], ['Fitted', 'Battery breakers 1 and 2']],
     'Grouper switch': [['Type', 'ППС-11Л']],
     'DG panel · Port': [['Type', 'ЩД-11']], 'DG panel · Stbd': [['Type', 'ЩД-11']],

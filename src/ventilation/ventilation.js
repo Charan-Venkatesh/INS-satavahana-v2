@@ -1032,7 +1032,7 @@ body.vent-compact .zoom-ctl{bottom:136px;right:10px}
 .vent-controls[hidden]{display:none}
 .fan-options:not([hidden]){display:flex;gap:5px;margin-top:4px}
 .fan-options button{justify-content:center;text-align:center;border:1px solid #b5cae0;background:#f3f7fd;font-size:.9em;padding:4px}
-.fan-options button[aria-pressed=true]{color:white;background:#087348;border-color:#087348}
+.fan-options button[aria-pressed=true]{color:white;background:#087348;border-color:#087348}@media(max-width:600px){.vent-controls .fan-options:not([hidden]){flex-direction:column;gap:3px}.vent-controls .fan-options button{white-space:normal;line-height:1.15}}
 @container (max-width:740px){
  .vent-controls{top:auto;bottom:6px;left:1%;transform:none;width:98%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:4px;font-size:12px}
  .vent-controls section{padding:3px;border-radius:10px}
