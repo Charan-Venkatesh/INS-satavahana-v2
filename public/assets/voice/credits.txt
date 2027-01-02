@@ -1,4 +1,4 @@
-SagaraAI voice
+Trainer “L” voice
 Indian English narration by the built-in voice "Ahana" of Maya 2 Native (Maya Research), generated locally
 on Apple silicon with mlx-audio (MIT) using scripts/render-maya-voice.py.
 https://huggingface.co/maya-research/maya2-native   Weights and code: Apache-2.0.

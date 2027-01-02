@@ -133,10 +133,10 @@ const badge = s => s.step ? (s.mode ? 'Mode ' + s.mode + ' · ' : '') + 'Step ' 
 
 export function initCoach(A) {
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);
-  const bubble = document.createElement('button'); bubble.id = 'cherry-bubble'; bubble.type = 'button'; bubble.setAttribute('aria-label', 'Open SagaraAI, your trainer');
-  bubble.innerHTML = '<span class="ch-mono"><img class="ch-logo" src="assets/logo-satavahana.webp" alt=""></span>SagaraAI';
-  const box = document.createElement('section'); box.id = 'cherry'; box.setAttribute('aria-label', 'SagaraAI · your trainer');
-  box.innerHTML = `<div class="ch-head"><span class="ch-mono" aria-hidden="true"><img class="ch-logo" src="assets/logo-satavahana.webp" alt=""></span><div class="ch-who"><b>SagaraAI</b><span class="ch-st"><span class="ch-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ch-stt"></span></span></div>
+  const bubble = document.createElement('button'); bubble.id = 'cherry-bubble'; bubble.type = 'button'; bubble.setAttribute('aria-label', 'Open Trainer\u00a0“L”, your trainer');
+  bubble.innerHTML = '<span class="ch-mono"><img class="ch-logo" src="assets/logo-satavahana.webp" alt=""></span>Trainer\u00a0“L”';
+  const box = document.createElement('section'); box.id = 'cherry'; box.setAttribute('aria-label', 'Trainer\u00a0“L” · your trainer');
+  box.innerHTML = `<div class="ch-head"><span class="ch-mono" aria-hidden="true"><img class="ch-logo" src="assets/logo-satavahana.webp" alt=""></span><div class="ch-who"><b>Trainer\u00a0“L”</b><span class="ch-st"><span class="ch-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ch-stt"></span></span></div>
 <button type="button" class="ch-icon ch-voice" aria-pressed="true" aria-label="Voice on or off">${ICON.on}</button><button type="button" class="ch-icon ch-x" aria-label="Close">${ICON.close}</button></div>
 <div class="ch-modes" role="group" aria-label="Mode"><button type="button" data-k="learn">Learning<small>You operate · I guide</small></button><button type="button" data-k="train">Training<small>I operate · you watch</small></button></div>
 <div class="ch-prog" aria-live="polite"><span><em class="ch-pl"></em><em class="ch-pr"></em></span><b><i></i></b></div>
