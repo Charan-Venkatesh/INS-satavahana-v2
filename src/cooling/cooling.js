@@ -829,7 +829,7 @@ const pipeInto = to => pipes.filter(p => p.to === to);
 const flowsAt = n => pipes.some(p => (p.from === n || p.to === n) && p.vflow);
 // drains: water spray out of every open drain that has water behind it
 const DRAINS = [['out116', 192, 1128], ['out89', 1138, 1296], ['out77', 1395, 1132], ['out51', 1272, 640]];
-for (const [n, x, y] of DRAINS) plume(x, y, n === 'out116' ? -.35 : 0, n === 'out116' ? -1 : 1, () => pipeInto(n).some(p => p.vflow) ? 400 : 0);
+for (const [n, x, y] of DRAINS) plume(x, y, n === 'out116' ? -.35 : 0, n === 'out116' ? -1 : 1, () => pipeInto(n).some(p => p.vflow || (p.gas && p.fill === 1)) ? 400 : 0);
 
 // Client: same interface as circuits 1 and 2 (navy header, subtitle, pill tabs, green Start / amber Pause)
 { const st = document.createElement('style'); st.textContent = `
@@ -1068,7 +1068,8 @@ function instruments(dt, spd) {
   const ionFlow = pipes.some(p => p.flow && (p.to === 'ix' || p.from === 'ix'));
   if (anyFlow) INST.sal += (ionFlow ? -.22 : .015) * dt; INST.sal = Math.min(25, Math.max(2, INST.sal));
   INST.losing = S.running && (anyFlow || (pumping && drains > 0)); INST.drains = drains;   // the circuit loses a little water while it runs (leaks, expansion), a lot through open drains
-  if (S.running) INST.lvl += ((tankFeeding() ? -(.04 + (pumping ? .7 * drains : 0)) : 0) + (S.open.v77 ? 2.5 : 0)) * dt;   // the tank level falls only while it is feeding the circuit through 76 INST.lvl = Math.min(100, Math.max(0, INST.lvl));
+  if (S.running) INST.lvl += ((tankFeeding() ? -(.04 + (pumping ? .7 * drains : 0)) : 0) + (S.open.v77 ? 2.5 : 0)) * dt;   // the tank level falls only while it is feeding the circuit through 76
+  INST.lvl = Math.min(100, Math.max(0, INST.lvl));   // a full tank stays full: the water never rises out of its box
   const lowP = pumping && spd > .9 && INST.P < 2.2, salHi = INST.sal > 15, lvlLo = INST.lvl < 17.5;   // client: warn below 7 L of the 40 L tank
   instAlarm('P', lowP, 'Low pressure at P (' + INST.P.toFixed(2) + ' kg/cm²) — close the open drains (89, 51, 116).');
   instAlarm('CM', salHi, 'Salinity high (' + INST.sal.toFixed(1) + ' ppm) — open 39, 34 and 91 to pass the water through the ion-exchange filter.');

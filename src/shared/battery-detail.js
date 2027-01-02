@@ -118,17 +118,15 @@ const DRAWING_DIR = (() => { const th = 3.927, ph = 1.02; return new THREE.Vecto
 // Transparent case, electrolyte, 12 plates, photo lid with nipple, rising bubbles and white vent vapour, in
 // battery units (W 1 × L 1.9 × H 2.8, base at y 0). `facing(up, back)` returns the rotation that shows it
 // at the drawing's angle to a camera looking along -back with screen-up `up` (the main circuit's top view).
-// client, 2 Jan 2027: in the battery pit the arms run across the face, so the shape reads when the pit is seen from the front
-const PIT_J = { x: 1, z: 0 };
-function inletDownpipe(lid, width, height, through = false, low = false) {
+function inletDownpipe(lid, width, height, through = false) {
   // Client, 6 Dec 2026: the blue inlet pipe inside the cell goes straight down from the lid and bends back up at the bottom.
   // Client, 26 Dec 2026: an anchor. The pipe goes straight down and two round arms sweep up from its foot, one to the
   // left and one to the right (across the cell). Transparent blue, like clear glass.
-  // low (the Circuit 3 battery pit): it stands right under the front hole, where the hose enters.
+  // client, 3 Jan 2027: the Circuit 3 battery pit has exactly the pipe of Circuit 1's cell, same place, angle and arms.
   // through: the lower part is also drawn over the plates, so the bends can be seen from every side of the cut-away cell.
-  const { x, z } = low ? lid.hole : lid.nipple, R = width * 0.04, 
-    // The two arms spread along the cell's long side; the battery-pit version (low) keeps them across it.
-    V = (a, y) => low ? new THREE.Vector3(a * width * PIT_J.x, -height * y, a * width * PIT_J.z) : new THREE.Vector3(0, -height * y, a * width);
+  const { x, z } = lid.nipple, R = width * 0.04, 
+    // The two arms spread along the cell's long side.
+    V = (a, y) => new THREE.Vector3(0, -height * y, a * width);
   const glass = over => new THREE.MeshPhysicalMaterial({ color: 0x3aa0ff, emissive: 0x0b4fa8, emissiveIntensity: 0.35, transparent: true, opacity: 0.5,
     roughness: 0.08, metalness: 0, clearcoat: 1, depthWrite: false, depthTest: !over });
   const add = (curves, over, name) => {
@@ -141,7 +139,7 @@ function inletDownpipe(lid, width, height, through = false, low = false) {
   // client, 2 Jan 2027 (sketch): a short arm to the left and a long one to the right, flat along the foot, each turned up at the end
   const bend = 0.1, rise = bend * width / height, k = 0.5523, mouth = foot - rise - 0.05;
   for (const d of [1, -1]) {
-    const tip = low ? (d > 0 ? 0.38 : 0.2) : d > 0 ? 0.9 : 0.36, from = d * (tip - bend);
+    const tip = d > 0 ? 0.9 : 0.36, from = d * (tip - bend);
     add([
       new THREE.LineCurve3(V(0, foot), V(from, foot)),
       new THREE.CubicBezierCurve3(V(from, foot), V(from + d * bend * k, foot), V(d * tip, foot - rise * (1 - k)), V(d * tip, foot - rise)),
@@ -171,7 +169,7 @@ function plateBubbles(plates, group, surface) {
 // Client, 27 Dec 2026 (battery pit): air leaves the two open ends of the J and rises slowly to the surface. Small round
 // bubbles, clear in the middle with a blue rim, growing and drifting apart a little on the way up, gone at the surface.
 function anchorBubbles(lid, group, H, surface) {
-  const per = 20, n = per * 2, y0 = H * 0.266, z0 = lid.hole.z, seed = Math.random() * 50, rnd = i => { const v = Math.sin(i * 127.1 + seed) * 43758.5453; return v - Math.floor(v); };
+  const per = 20, n = per * 2, y0 = H * 0.266, z0 = lid.nipple.z, seed = Math.random() * 50, rnd = i => { const v = Math.sin(i * 127.1 + seed) * 43758.5453; return v - Math.floor(v); };
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false,
     vertexShader: 'varying vec3 vN; void main(){ mat4 m = modelViewMatrix * instanceMatrix; vN = normalize(mat3(m) * normal); gl_Position = projectionMatrix * m * vec4(position, 1.); }',
     fragmentShader: `varying vec3 vN; void main(){ vec3 q = normalize(vN); float rim = smoothstep(.35, 1., 1. - abs(q.z)), hl = pow(max(0., dot(q, normalize(vec3(-.45, .6, .66)))), 14.);
@@ -181,9 +179,9 @@ function anchorBubbles(lid, group, H, surface) {
   const ph = Array.from({ length: n }, (_, i) => ((i % per) + 0.7 * rnd(i)) / per), d = new THREE.Object3D();
   return dt => {
     for (let i = 0; i < n; i++) {
-      const side = i < per ? -1 : 1, X = side < 0 ? 0.2 : 0.38, a = rnd(i + 50), b = rnd(i + 90); ph[i] += dt * 0.4 * (0.85 + 0.3 * a); if (ph[i] >= 1) ph[i] -= 1;
+      const side = i < per ? -1 : 1, tipZ = side < 0 ? -0.36 : 0.9, a = rnd(i + 50), b = rnd(i + 90); ph[i] += dt * 0.4 * (0.85 + 0.3 * a); if (ph[i] >= 1) ph[i] -= 1;
       const t = ph[i], open = Math.min(1, t * 5), end = Math.min(1, (1 - t) * 14);   // leaves the mouth small, then opens out; shrinks away at the surface
-      d.position.set(side * X * PIT_J.x + open * (0.05 * (a - 0.5) + 0.018 * Math.sin(t * 15 + i * 2.1)), y0 + t * (surface - y0), z0 + side * X * PIT_J.z + open * (0.1 * (b - 0.5) + 0.018 * Math.cos(t * 13 + i * 1.3)));
+      d.position.set(open * (0.05 * (a - 0.5) + 0.018 * Math.sin(t * 15 + i * 2.1)), y0 + t * (surface - y0), z0 + tipZ + open * (0.1 * (b - 0.5) + 0.018 * Math.cos(t * 13 + i * 1.3)));
       d.scale.setScalar((0.017 + 0.02 * b) * (0.55 + 0.45 * open + 0.25 * t) * end); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
@@ -237,7 +235,7 @@ export function battery3D({ centre, opaque = false, caseColor = 0xdcecf4, caseOp
   if (full) add(new THREE.BoxGeometry(W * 1.02, 0.06, L * 1.02), k.M(0xa2a7ac, 0.45, 0.5), 0.03);
   add(new THREE.BoxGeometry(W * 1.02, 0.06, L * 1.02), k.lidM, H - 0.03);
   const lid = photoLid({ W, L, hose: false, centre }); lid.group.position.y = H; group.add(lid.group);
-  inletDownpipe(lid, W, H, lowAnchor, lowAnchor);
+  inletDownpipe(lid, W, H, lowAnchor);
   // bubbles rising off each plate's diffuser to the electrolyte surface
   const per = 14, n = plates.length * per, liqTop = H * 0.82;
   const bub = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }), n);

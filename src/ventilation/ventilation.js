@@ -1451,7 +1451,7 @@ const MODE4 = [
 const MODES = {
   3: { name: 'Supply & exhaust', title: 'Mode 3 · Ventilation of battery by supply and exhaust blower', steps: MODE3 },
   4: { name: 'Standard blower', title: 'Mode 4 · Ventilation of battery by standard blower', steps: MODE4, note: 'In the tubes, 250 litres per minute. At the outlet, 50 litres per minute' },
-  1: { name: 'Closed cycle', title: 'Mode 1 · Ventilation of battery (closed cycle)', steps: MODE1 },
+  1: { name: 'Closed cycle', title: 'Mode 1 · Ventilation of battery in closed cycle', steps: MODE1 },
   2: { name: 'Into compt', title: 'Mode 2 · Ventilation of battery into compartment', steps: [...MODE1, ['Open 118 — air from outside', () => S.open.vin, ['vin']]] },
   5: { name: 'Mixed Regime', title: 'Mode 5 · Ventilation of battery during urgent dive (Mixed Regime)', steps: [...MODE1, ['Open 134', () => S.open.v134, ['v134']], ['Start the galley blower', () => S.on.bg, ['bg']]] }
 };
@@ -1791,7 +1791,7 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
 {
   // Client, 6 Dec 2026: the mode buttons carry the full mode names.
   const M = {
-    1: { name: 'Ventilation of battery closed cycle.', kind: 'Mode-1' },
+    1: { name: 'Ventilation of battery in closed cycle.', kind: 'Mode-1' },
     2: { name: 'Ventilation of battery into compartment.', kind: 'Mode-2' },
     3: { name: 'Ventilation of battery by supply and exhaust blower.', kind: 'Mode-3' },
     4: { name: 'Ventilation of battery by standard blower.', kind: 'Mode-4' },
