@@ -1791,11 +1791,11 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   //
 {
   // Client, 6 Dec 2026: the mode buttons carry the full mode names.
   const M = {
-    1: { name: 'Ventilation of battery in closed cycle.', kind: 'Mode-1' },
-    2: { name: 'Ventilation of battery into compartment.', kind: 'Mode-2' },
-    3: { name: 'Ventilation of battery by supply and exhaust blower.', kind: 'Mode-3' },
-    4: { name: 'Ventilation of battery by standard blower.', kind: 'Mode-4' },
-    5: { name: 'Ventilation of battery during urgent dive Mixed Regime.', kind: 'Mode-5', urgent: true }
+    1: { name: 'Ventilation of battery in closed cycle.', kind: '(Mode-1)' },
+    2: { name: 'Ventilation of battery into compartment.', kind: '(Mode-2)' },
+    3: { name: 'Ventilation of battery by supply and exhaust blower.', kind: '(Mode-3)' },
+    4: { name: 'Ventilation of battery by standard blower.', kind: '(Mode-4)' },
+    5: { name: 'Ventilation of battery during urgent dive (Mixed Regime).', kind: '(Mode-5)', urgent: true }
   };
   let picker = null;
   const openPicker = () => { picker = modePicker({ modes: M,   // client 6 Dec: the circuit name only in the header

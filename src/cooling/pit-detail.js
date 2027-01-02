@@ -40,7 +40,7 @@ function build() {
   for (const a of [-1, 1]) for (const c of [-1, 1]) bar(.07, PH, .07, a * PW / 2, PH / 2, c * PD / 2);
 
   // ---- four cells, their posts joined by water hoses
-  const cells = [-1.5, -.5, .5, 1.5].map(i => { const b = battery3D({ caseColor: 0xe8d9a0, caseOpacity: .4, edgeColor: 0xa8955a, lowAnchor: true }); b.group.position.set(i * GAP, 0, 0); scene.add(b.group); b.group.updateMatrixWorld(true); return b; });
+  const cells = [-1.5, -.5, .5, 1.5].map(i => { const b = battery3D({ caseColor: 0xe8d9a0, caseOpacity: .4, edgeColor: 0xa8955a, lowAnchor: true }); b.group.position.set(i * GAP, 0, 0); b.group.rotation.y = Math.PI; scene.add(b.group); b.group.updateMatrixWorld(true); return b; });
   const overM = []; for (const b of cells) b.group.traverse(o => { if (o.material?.depthTest === false) overM.push(o.material); });
   // the hoses are clear, with the flow moving slowly inside them from cell to cell and out
   const hoseM = new THREE.MeshPhysicalMaterial({ color: 0xbfe3fb, transparent: true, opacity: .2, roughness: .03, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false });
